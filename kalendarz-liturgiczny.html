@@ -65,7 +65,7 @@
     [data-theme="dark"] .feast-search-input, [data-theme="dark"] .feast-year-select { color-scheme:dark; }
     .feasts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; }
     .feast-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; display:flex; gap:1rem; align-items:flex-start; text-decoration:none; color:inherit; transition:border-color .15s,transform .15s; }
-    .feast-card:hover { border-color:var(--text); transform:translateY(-2px); }
+    a.feast-card:hover { border-color:var(--text); transform:translateY(-2px); }
     .feast-card.today { border-color:var(--text); }
     .feast-dot { width:18px; height:18px; border-radius:50%; flex-shrink:0; margin-top:.15rem; border:1px solid var(--border); }
     .feast-info { flex:1; }
@@ -187,7 +187,7 @@
     <div class="legend-item"><span class="legend-dot" style="background:#FFFFFF"></span>Biały / złoty — radość, Boże Narodzenie, Wielkanoc, święta Pańskie</div>
     <div class="legend-item"><span class="legend-dot" style="background:#3F8A5C"></span>Zielony — okres zwykły</div>
     <div class="legend-item"><span class="legend-dot" style="background:#6B4C9A"></span>Fioletowy — Adwent, Wielki Post, pokuta</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#C23B3B"></span>Czerwony — męka Pańska, męczennicy, Zesłanie Ducha Świętego</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#C23B3B"></span>Czerwony — męka Pańska, apostołowie, męczennicy, Zesłanie Ducha Świętego</div>
     <div class="legend-item"><span class="legend-dot" style="background:#E091A8"></span>Różowy — Niedziela Gaudete i Laetare</div>
   </div>
 
@@ -369,59 +369,145 @@
     const johnBaptistNaive=new Date(epiphany.getFullYear(),5,24);
     const johnBaptistDate = sameDay(johnBaptistNaive,addDays(easter,68)) ? addDays(johnBaptistNaive,-1) : johnBaptistNaive;
 
-    // 26 grudnia w niedzielę obchodzi się święto Świętej Rodziny, a 15 września w niedzielę
-    // wspomnienie Matki Bożej Bolesnej ustępuje niedzieli (omitted = nie wpływa na kartę "Dzisiaj").
-    const stephenDate=new Date(christmasThisLitYear.getFullYear(),11,26);
-    const sorrowsDate=new Date(epiphany.getFullYear(),8,15);
-    const stephenOmitted=stephenDate.getDay()===0;
-    const sorrowsOmitted=sorrowsDate.getDay()===0;
-
+    // Obchody i pierwszeństwo. "level" to uproszczony stopień z tabeli pierwszeństwa dni
+    // liturgicznych (im niższy, tym ważniejszy): 1 Triduum i Wielkanoc, 2 najważniejsze dni
+    // roku, 3 uroczystości, 4 uroczystości własne Polski, 5 święta Pańskie, 6 niedziele
+    // zwykłe i okresu Narodzenia, 7 święta, 8 święta własne Polski, 10 wspomnienie.
+    // Lista uroczystości i świąt Polski sprawdzona z gcatholic.org (PL, 2025–2027).
     const fixed=[
-      {date:new Date(christmasThisLitYear.getFullYear(),11,8), name:'Niepokalane Poczęcie NMP', color:'white', rank:'Uroczystość', slug:'niepokalane-poczecie-nmp'},
-      {date:christmasThisLitYear, name:'Boże Narodzenie', color:'white', rank:'Uroczystość', obligatory:true, slug:'boze-narodzenie'},
-      {date:stephenDate, name:'Św. Szczepana, pierwszego męczennika', color:'red', rank:'Święto', slug:'szczepana-pierwszego-meczennika', omitted:stephenOmitted, note:stephenOmitted?'W tym roku to niedziela — obchodzone jest święto Świętej Rodziny':''},
-      {date:new Date(epiphany.getFullYear(),0,1), name:'Świętej Bożej Rodzicielki Maryi', color:'white', rank:'Uroczystość — Nowy Rok', obligatory:true, slug:'swietej-bozej-rodzicielki-maryi'},
-      {date:epiphany, name:'Objawienie Pańskie (Trzech Króli)', color:'white', rank:'Uroczystość', obligatory:true, slug:'objawienie-panskie'},
-      {date:josephDate, name:'Świętego Józefa, Oblubieńca NMP'+(sameDay(josephDate,josephNaive)?'':' (przeniesione)'), color:'white', rank:'Uroczystość', slug:'swietego-jozefa'},
-      {date:annunciationDate, name:'Zwiastowanie Pańskie'+(sameDay(annunciationDate,annunciationNaive)?'':' (przeniesione)'), color:'white', rank:'Uroczystość', slug:'zwiastowanie-panskie'},
-      {date:ashWednesday, name:'Środa Popielcowa', color:'violet', rank:'Początek Wielkiego Postu', slug:'sroda-popielcowa'},
-      {date:palmSunday, name:'Niedziela Palmowa Męki Pańskiej', color:'red', rank:'Niedziela — rozpoczyna Wielki Tydzień', slug:'niedziela-palmowa'},
-      {date:holyThursday, name:'Wielki Czwartek — Msza Wieczerzy Pańskiej', color:'white', rank:'Początek Triduum Paschalnego', slug:'wielki-czwartek'},
-      {date:goodFriday, name:'Wielki Piątek — Liturgia Męki Pańskiej', color:'red', rank:'Dzień postu ścisłego, Triduum Paschalne', slug:'wielki-piatek'},
-      {date:easter, name:'Niedziela Zmartwychwstania Pańskiego', color:'white', rank:'Uroczystość — szczyt roku liturgicznego', slug:'niedziela-zmartwychwstania-panskiego'},
-      {date:addDays(easter,42), name:'Wniebowstąpienie Pańskie', color:'white', rank:'Uroczystość (w Polsce przeniesiona na 7. niedzielę wielkanocną)', slug:'wniebowstapienie-panskie'},
-      {date:pentecost, name:'Zesłanie Ducha Świętego (Pięćdziesiątnica)', color:'red', rank:'Uroczystość', slug:'zeslanie-ducha-swietego'},
-      {date:trinitySunday, name:'Trójcy Przenajświętszej', color:'white', rank:'Uroczystość', slug:'trojcy-przenajswietszej'},
-      {date:corpusChristi, name:'Boże Ciało', color:'white', rank:'Uroczystość', obligatory:true, slug:'boze-cialo'},
-      {date:addDays(easter,68), name:'Najświętszego Serca Pana Jezusa', color:'white', rank:'Uroczystość — piątek po oktawie Bożego Ciała', slug:'najswietszego-serca-pana-jezusa'},
-      {date:johnBaptistDate, name:'Narodzenie św. Jana Chrzciciela'+(sameDay(johnBaptistDate,johnBaptistNaive)?'':' (przeniesione — koliduje z Najświętszym Sercem PJ)'), color:'white', rank:'Uroczystość', slug:'narodzenie-jana-chrzciciela'},
-      {date:new Date(epiphany.getFullYear(),5,29), name:'Świętych Apostołów Piotra i Pawła', color:'red', rank:'Uroczystość', slug:'piotra-i-pawla'},
-      {date:new Date(epiphany.getFullYear(),7,15), name:'Wniebowzięcie NMP', color:'white', rank:'Uroczystość', obligatory:true, slug:'wniebowziecie-nmp'},
-      {date:new Date(epiphany.getFullYear(),8,14), name:'Podwyższenie Krzyża Świętego', color:'red', rank:'Święto', slug:'podwyzszenie-krzyza-swietego'},
-      {date:sorrowsDate, name:'Matki Bożej Bolesnej', color:'white', rank:'Wspomnienie obowiązkowe', slug:'matki-bozej-bolesnej', omitted:sorrowsOmitted, note:sorrowsOmitted?'W tym roku to niedziela — wspomnienia się nie obchodzi':''},
-      {date:new Date(epiphany.getFullYear(),10,1), name:'Wszystkich Świętych', color:'white', rank:'Uroczystość', obligatory:true, slug:'wszystkich-swietych'},
-      {date:new Date(epiphany.getFullYear(),10,2), name:'Wspomnienie wszystkich wiernych zmarłych (Zaduszki)', color:'violet', rank:'Wspomnienie', slug:'zaduszki'},
-      {date:christKingDate, name:'Jezusa Chrystusa Króla Wszechświata', color:'white', rank:'Uroczystość — koniec roku liturgicznego', slug:'chrystusa-krola-wszechswiata'},
-    ].sort((a,b)=>a.date-b.date);
+      {date:new Date(christmasThisLitYear.getFullYear(),11,8), name:'Niepokalane Poczęcie NMP', color:'white', rank:'Uroczystość', slug:'niepokalane-poczecie-nmp', level:3},
+      {date:christmasThisLitYear, name:'Boże Narodzenie', color:'white', rank:'Uroczystość', obligatory:true, slug:'boze-narodzenie', level:2},
+      {date:new Date(christmasThisLitYear.getFullYear(),11,26), name:'Św. Szczepana, pierwszego męczennika', color:'red', rank:'Święto', slug:'szczepana-pierwszego-meczennika', level:7},
+      {date:new Date(epiphany.getFullYear(),0,1), name:'Świętej Bożej Rodzicielki Maryi', color:'white', rank:'Uroczystość — Nowy Rok', obligatory:true, slug:'swietej-bozej-rodzicielki-maryi', level:3},
+      {date:epiphany, name:'Objawienie Pańskie (Trzech Króli)', color:'white', rank:'Uroczystość', obligatory:true, slug:'objawienie-panskie', level:2},
+      {date:josephDate, name:'Świętego Józefa, Oblubieńca NMP'+(sameDay(josephDate,josephNaive)?'':' (przeniesione)'), color:'white', rank:'Uroczystość', slug:'swietego-jozefa', level:3},
+      {date:annunciationDate, name:'Zwiastowanie Pańskie'+(sameDay(annunciationDate,annunciationNaive)?'':' (przeniesione)'), color:'white', rank:'Uroczystość', slug:'zwiastowanie-panskie', level:3},
+      {date:ashWednesday, name:'Środa Popielcowa', color:'violet', rank:'Początek Wielkiego Postu', slug:'sroda-popielcowa', level:2},
+      {date:palmSunday, name:'Niedziela Palmowa Męki Pańskiej', color:'red', rank:'Niedziela — rozpoczyna Wielki Tydzień', slug:'niedziela-palmowa', level:2},
+      {date:holyThursday, name:'Wielki Czwartek — Msza Wieczerzy Pańskiej', color:'white', rank:'Początek Triduum Paschalnego', slug:'wielki-czwartek', level:1},
+      {date:goodFriday, name:'Wielki Piątek — Liturgia Męki Pańskiej', color:'red', rank:'Dzień postu ścisłego, Triduum Paschalne', slug:'wielki-piatek', level:1},
+      {date:easter, name:'Niedziela Zmartwychwstania Pańskiego', color:'white', rank:'Uroczystość — szczyt roku liturgicznego', slug:'niedziela-zmartwychwstania-panskiego', level:1},
+      {date:addDays(easter,42), name:'Wniebowstąpienie Pańskie', color:'white', rank:'Uroczystość (w Polsce przeniesiona na 7. niedzielę wielkanocną)', slug:'wniebowstapienie-panskie', level:2},
+      {date:pentecost, name:'Zesłanie Ducha Świętego (Pięćdziesiątnica)', color:'red', rank:'Uroczystość', slug:'zeslanie-ducha-swietego', level:2},
+      {date:trinitySunday, name:'Trójcy Przenajświętszej', color:'white', rank:'Uroczystość', slug:'trojcy-przenajswietszej', level:3},
+      {date:corpusChristi, name:'Boże Ciało', color:'white', rank:'Uroczystość', obligatory:true, slug:'boze-cialo', level:3},
+      {date:addDays(easter,68), name:'Najświętszego Serca Pana Jezusa', color:'white', rank:'Uroczystość — piątek po oktawie Bożego Ciała', slug:'najswietszego-serca-pana-jezusa', level:3},
+      {date:johnBaptistDate, name:'Narodzenie św. Jana Chrzciciela'+(sameDay(johnBaptistDate,johnBaptistNaive)?'':' (przeniesione — koliduje z Najświętszym Sercem PJ)'), color:'white', rank:'Uroczystość', slug:'narodzenie-jana-chrzciciela', level:3},
+      {date:new Date(epiphany.getFullYear(),5,29), name:'Świętych Apostołów Piotra i Pawła', color:'red', rank:'Uroczystość', slug:'piotra-i-pawla', level:3},
+      {date:new Date(epiphany.getFullYear(),7,15), name:'Wniebowzięcie NMP', color:'white', rank:'Uroczystość', obligatory:true, slug:'wniebowziecie-nmp', level:3},
+      {date:new Date(epiphany.getFullYear(),8,14), name:'Podwyższenie Krzyża Świętego', color:'red', rank:'Święto', slug:'podwyzszenie-krzyza-swietego', level:5},
+      {date:new Date(epiphany.getFullYear(),8,15), name:'Matki Bożej Bolesnej', color:'white', rank:'Wspomnienie obowiązkowe', slug:'matki-bozej-bolesnej', level:10},
+      {date:new Date(epiphany.getFullYear(),10,1), name:'Wszystkich Świętych', color:'white', rank:'Uroczystość', obligatory:true, slug:'wszystkich-swietych', level:3},
+      {date:new Date(epiphany.getFullYear(),10,2), name:'Wspomnienie wszystkich wiernych zmarłych (Zaduszki)', color:'violet', rank:'Wspomnienie', slug:'zaduszki', level:3},
+      {date:christKingDate, name:'Jezusa Chrystusa Króla Wszechświata', color:'white', rank:'Uroczystość — koniec roku liturgicznego', slug:'chrystusa-krola-wszechswiata', level:3},
+    ];
+
+    // stopień samego dnia (niedziela, okres), niezależnie od obchodów
+    function dayLevel(d){
+      const rel=Math.round((d-easter)/86400000);
+      if(rel>=-3 && rel<=0) return 1;
+      if((rel>=-7 && rel<=-4) || (rel>=1 && rel<=6)) return 2;
+      if([ashWednesday,christmasThisLitYear,epiphany,addDays(easter,42),pentecost].some(x=>sameDay(x,d))) return 2;
+      const advent=d>=adventOfThisLitYear && d<christmasThisLitYear;
+      const lent=d>ashWednesday && d<holyThursday;
+      if(d.getDay()===0) return (advent || lent || (d>easter && d<=pentecost)) ? 2 : 6;
+      const lateAdvent=advent && d.getMonth()===11 && d.getDate()>=17;
+      const christmasOctave=d.getMonth()===11 && d.getDate()>25;
+      return (lent || lateAdvent || christmasOctave) ? 9 : 13;
+    }
+
+    // Święto Świętej Rodziny: niedziela między 26 a 31 grudnia, a gdy jej nie ma — 30 grudnia
+    const christmasYear=christmasThisLitYear.getFullYear();
+    let holyFamily=new Date(christmasYear,11,30);
+    for(let n=26;n<=31;n++){ const d=new Date(christmasYear,11,n); if(d.getDay()===0) holyFamily=d; }
+    fixed.push(
+      {date:baptismOfLord, name:'Chrzest Pański', color:'white', rank:'Święto', level:5},
+      {date:holyFamily, name:'Świętej Rodziny: Jezusa, Maryi i Józefa', color:'white', rank:'Święto', level:5},
+      {date:addDays(easter,50), name:'NMP Matki Kościoła', color:'white', rank:'Święto', level:8},
+      {date:addDays(easter,53), name:'Jezusa Chrystusa, Najwyższego i Wiecznego Kapłana', color:'white', rank:'Święto', level:8}
+    );
+
+    // święta o stałej dacie: [miesiąc, dzień, nazwa, kolor, level, inne nazwy do wyszukiwarki]
+    [
+      [1,25,'Nawrócenie św. Pawła Apostoła','white',7],
+      [2,2,'Ofiarowanie Pańskie','white',5,'Matki Boskiej Gromnicznej'],
+      [2,14,'Świętych Cyryla i Metodego','white',8,'Walentynki'],
+      [2,22,'Katedry św. Piotra Apostoła','white',7],
+      [3,4,'Św. Kazimierza','white',8],
+      [4,25,'Św. Marka Ewangelisty','red',7],
+      [4,29,'Św. Katarzyny Sieneńskiej','white',8],
+      [5,6,'Świętych Apostołów Filipa i Jakuba','red',7],
+      [5,14,'Św. Macieja Apostoła','red',7],
+      [5,16,'Św. Andrzeja Boboli','red',8],
+      [5,31,'Nawiedzenie NMP','white',7],
+      [7,3,'Św. Tomasza Apostoła','red',7],
+      [7,11,'Św. Benedykta, opata','white',8],
+      [7,22,'Św. Marii Magdaleny','white',7],
+      [7,23,'Św. Brygidy','white',8],
+      [7,25,'Św. Jakuba Apostoła','red',7],
+      [8,6,'Przemienienie Pańskie','white',5],
+      [8,9,'Św. Teresy Benedykty od Krzyża','red',8,'Edyty Stein'],
+      [8,10,'Św. Wawrzyńca, diakona i męczennika','red',7],
+      [8,24,'Św. Bartłomieja Apostoła','red',7],
+      [9,8,'Narodzenie NMP','white',7,'Matki Boskiej Siewnej'],
+      [9,18,'Św. Stanisława Kostki','white',8],
+      [9,21,'Św. Mateusza, Apostoła i Ewangelisty','red',7],
+      [9,29,'Świętych Archaniołów Michała, Gabriela i Rafała','white',7],
+      [10,18,'Św. Łukasza Ewangelisty','red',7],
+      [10,28,'Świętych Apostołów Szymona i Judy Tadeusza','red',7],
+      [11,9,'Rocznica poświęcenia Bazyliki Laterańskiej','white',5],
+      [11,30,'Św. Andrzeja Apostoła','red',7,'Andrzejki'],
+      [12,27,'Św. Jana, Apostoła i Ewangelisty','white',7],
+      [12,28,'Świętych Młodzianków, męczenników','red',7]
+    ].forEach(([m,d,name,color,level,alias])=>{
+      // rok liturgiczny biegnie przez dwa lata kalendarzowe (30.11 bywa na początku albo na końcu)
+      [christmasYear,christmasYear+1].forEach(year=>{
+        const date=new Date(year,m-1,d);
+        if(date>=adventOfThisLitYear && date<adventStart(christmasYear+1)) fixed.push({date, name, color, rank:'Święto', level, alias});
+      });
+    });
+
+    // Uroczystości własne Polski. Zajęty dzień (np. oktawa Wielkanocy, niedziela wielkanocna)
+    // przenosi je na pierwszy następny wolny (2019: św. Wojciech 30.04, 2025: 28.04).
+    // Wyjątek z komunikatu KEP: w 2026 r. NMP Królowej Polski obchodzono 2 maja.
+    const polishSolemnities=[
+      [4,23,'Św. Wojciecha, biskupa i męczennika','red'],
+      [5,3,'NMP Królowej Polski','white','Matki Boskiej Królowej Polski'],
+      [5,8,'Św. Stanisława, biskupa i męczennika','red'],
+      [8,26,'NMP Częstochowskiej','white','Matki Boskiej Częstochowskiej']
+    ];
+    polishSolemnities.forEach(([m,d,name,color,alias])=>{
+      const naive=new Date(epiphany.getFullYear(),m-1,d);
+      const taken=(x,maxLevel)=>dayLevel(x)<=2 || fixed.some(f=>f.level<=maxLevel && sameDay(f.date,x));
+      let date=naive;
+      if(naive.getFullYear()===2026 && m===5 && d===3) date=new Date(2026,4,2);
+      else if(taken(naive,3)){
+        // dzień innej z tych uroczystości też jest zajęty (2038: św. Wojciech nie na 3 maja)
+        const reserved=x=>polishSolemnities.some(p=>p[0]-1===x.getMonth() && p[1]===x.getDate());
+        do{ date=addDays(date,1); }while(taken(date,8) || reserved(date));
+      }
+      fixed.push({date, name:name+(sameDay(date,naive)?'':' (przeniesione)'), color, rank:'Uroczystość', level:4, alias});
+    });
+
+    // Co w danym dniu ustępuje obchodowi wyższej rangi (omitted = nie wpływa na kartę "Dzisiaj").
+    // Niepokalane Poczęcie w niedzielę Adwentu zostaje 8 grudnia (dyspensa dla Polski z 2013 r.).
+    fixed.sort((a,b)=>a.date-b.date || a.level-b.level);
+    fixed.forEach(f=>{
+      if(f.slug==='niepokalane-poczecie-nmp') return;
+      const higher=fixed.find(o=>o!==f && o.level<f.level && sameDay(o.date,f.date));
+      if(higher || dayLevel(f.date)<f.level){
+        f.omitted=true;
+        f.note='W tym roku nie obchodzi się — pierwszeństwo ma '+(higher?'obchód: '+higher.name:(f.date.getDay()===0?'niedziela':'dzień wyższej rangi'));
+      }
+    });
 
     // ustal aktywny sezon
     let active=null;
     for(const s of seasons){ if(today>=s.from && today<=s.to){ active=s; break; } }
-    // przypadki szczególne dnia — najpierw dni o unikalnej, bogatszej nazwie własnej,
-    // potem ogólny fallback do listy stałych świąt (fixed) jako jedynego źródła prawdy
-    // o kolorze/randze — bez tego każde święto wypadające w "zielonym" okresie zwykłym
-    // (np. Boże Ciało, Wniebowzięcie NMP, Wszystkich Świętych) pokazywałoby się błędnie
-    // jako zwykły zielony dzień, mimo że siatka "Najważniejsze święta" niżej na tej samej
-    // stronie poprawnie oznacza je jako białe/czerwone/fioletowe uroczystości.
-    let todayName=active?active.name:'Okres zwykły', todayColor=active?active.color:'green';
-    const todayFixedFeast=fixed.find(f=>!f.omitted && sameDay(today,f.date));
-    if(sameDay(today,goodFriday)){ todayName='Wielki Piątek — Męka Pańska'; todayColor='red'; }
-    else if(sameDay(today,holyThursday)){ todayName='Wielki Czwartek — Msza Wieczerzy Pańskiej'; todayColor='white'; }
-    else if(sameDay(today,easter)){ todayName='Niedziela Zmartwychwstania Pańskiego'; todayColor='white'; }
-    else if(sameDay(today,pentecost)){ todayName='Zesłanie Ducha Świętego'; todayColor='red'; }
-    else if(sameDay(today,christmasThisLitYear)){ todayName='Boże Narodzenie'; todayColor='white'; }
-    else if(stephenOmitted && sameDay(today,stephenDate)){ todayName='Świętej Rodziny: Jezusa, Maryi i Józefa'; todayColor='white'; }
-    else if(todayFixedFeast){ todayName=todayFixedFeast.name; todayColor=todayFixedFeast.color; }
+    // najpierw obchód dnia z listy (to samo źródło co siatka niżej), potem okres roku
+    let todayName=active?active.name:'Okres zwykły', todayColor=active?active.color:'green', todayRank='';
+    const todayFeast=fixed.find(f=>!f.omitted && sameDay(today,f.date));
+    if(todayFeast){ todayName=todayFeast.name; todayColor=todayFeast.color; todayRank=todayFeast.rank; }
     else if(active && active.name.indexOf('Adwent')===0){
       const dow=today.getDay();
       if(dow===0){
@@ -449,7 +535,7 @@
       weekLabel=wn+'. tydzień okresu zwykłego';
     }
 
-    return {seasons, active, todayName, todayColor, fixed, today, ashWednesday, goodFriday, weekLabel};
+    return {seasons, active, todayName, todayColor, todayRank, fixed, today, ashWednesday, goodFriday, weekLabel};
   }
 
   let realToday;
@@ -516,15 +602,17 @@
     grid.innerHTML=data.fixed.map(f=>{
       const cc=COLORS[f.color];
       const isToday=useRealBadges && sameDay(f.date,anchorDate);
-      const search=normalizeText(f.name+' '+(ALIASES[f.slug]||''));
-      return '<a class="feast-card'+(isToday?' today':'')+'" data-search="'+search+'" href="/swieta-liturgiczne/'+f.slug+'/">'
+      const search=normalizeText(f.name+' '+(ALIASES[f.slug]||f.alias||''));
+      // tylko część obchodów ma własną stronę z opisem
+      const tag=f.slug?'a':'div';
+      return '<'+tag+' class="feast-card'+(isToday?' today':'')+'" data-search="'+search+'"'+(f.slug?' href="/swieta-liturgiczne/'+f.slug+'/"':'')+'>'
         +'<span class="feast-dot" style="background:'+cc.hex+';border-color:'+(cc.border||cc.hex)+'"></span>'
         +'<div class="feast-info">'
         +'<div class="feast-date">'+fmtDate(f.date)+(isToday?' <span class="today-badge">Dziś</span>':'')+'</div>'
         +'<div class="feast-name">'+f.name+(f.obligatory?' <span class="obligatory-badge">Nakazane</span>':'')+'</div>'
         +'<div class="feast-rank">'+f.rank+' · kolor '+cc.label+'</div>'
         +(f.note?'<div class="feast-rank">'+f.note+'</div>':'')
-        +'</div></a>';
+        +'</div></'+tag+'>';
     }).join('');
 
     const fastRows=[
@@ -552,7 +640,7 @@
     swatch.style.background=c.hex;
     swatch.style.borderColor=c.border||c.hex;
     document.getElementById('todayName').textContent=data.todayName;
-    document.getElementById('todayColor').textContent='Kolor liturgiczny: '+c.label;
+    document.getElementById('todayColor').textContent=(data.todayRank?data.todayRank+' · ':'')+'Kolor liturgiczny: '+c.label;
     document.getElementById('todayDate').textContent=fmtDate(today);
     document.getElementById('todayWeek').textContent=data.weekLabel||'';
 
