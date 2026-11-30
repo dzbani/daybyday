@@ -84,6 +84,8 @@
     @media(max-width:600px){ .page{padding-left:12px;padding-right:12px} .topnav{padding:0 12px}.nav-links{display:none}.today-card{flex-direction:column;text-align:center}}
 
     @media(max-width:768px){ .season-row{flex-wrap:wrap;row-gap:.35rem} .season-name{flex:1 1 calc(100% - 14px - 1rem)} .season-range{flex-basis:100%;padding-left:calc(14px + 1rem)} }
+    /* posty mają dłuższe opisy — opis pod nazwą na każdej szerokości */
+    #fastList .season-row{flex-wrap:wrap;row-gap:.35rem} #fastList .season-name{flex:1 1 calc(100% - 14px - 1rem)} #fastList .season-range{flex-basis:100%;padding-left:calc(14px + 1rem)}
 
     body{animation:pageIn .28s ease both}
     @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -616,8 +618,8 @@
     }).join('');
 
     const fastRows=[
-      {name:'Post ścisły (ilościowy i jakościowy)', range:fmtDate(data.ashWednesday)+' oraz '+fmtDate(data.goodFriday), note:'Środa Popielcowa i Wielki Piątek — obowiązuje katolików w wieku 18–60 lat'},
-      {name:'Wstrzemięźliwość od pokarmów mięsnych', range:'wszystkie piątki roku', note:'Obowiązuje od 14. roku życia; w Polsce można ją zamienić na inny uczynek pokutny poza Wielkim Postem'},
+      {name:'Post ścisły (ilościowy i jakościowy)', range:fmtDate(data.ashWednesday)+' oraz '+fmtDate(data.goodFriday), note:'Środa Popielcowa i Wielki Piątek — obowiązuje katolików od 18 lat do rozpoczęcia 60. roku życia'},
+      {name:'Wstrzemięźliwość od pokarmów mięsnych', range:'Środa Popielcowa i piątki całego roku z wyjątkiem uroczystości', note:'Obowiązuje po ukończeniu 14 lat. Gdy z uzasadnionego powodu nie można jej zachować (np. przy zbiorowym żywieniu), trzeba podjąć inną formę pokuty; odstąpienie z innej słusznej przyczyny wymaga dyspensy'},
     ];
     document.getElementById('fastList').innerHTML=fastRows.map(r=>
       '<div class="season-row">'
