@@ -89,7 +89,7 @@ const MAIN_DATE = {
   Michał: ['29 września', 'święto Archaniołów, w tym św. Michała'],
   Marcin: ['11 listopada', 'wspomnienie św. Marcina z Tours'],
   Katarzyna: ['25 listopada', 'wspomnienie św. Katarzyny Aleksandryjskiej, Katarzynki'],
-  Andrzej: ['30 listopada', 'święto św. Andrzeja Apostoła, Andrzejki'],
+  Andrzej: ['30 listopada', 'święto św. Andrzeja Apostoła; Andrzejki przypadają dzień wcześniej, 29 listopada wieczorem'],
   Barbara: ['4 grudnia', 'wspomnienie św. Barbary, Barbórka'],
   Mikołaj: ['6 grudnia', 'wspomnienie św. Mikołaja, Mikołajki'],
   Adam: ['24 grudnia', 'Wigilia, w polskiej tradycji dzień Adama i Ewy'],

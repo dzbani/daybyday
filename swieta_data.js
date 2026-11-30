@@ -157,7 +157,7 @@ const SWIETA_DATA_STATIC=[
   [25,11,'Dzień Kolejarza','dzien-kolejarza','branzowe'],
   [27,11,'Międzynarodowy Dzień Likwidacji Małżeństw Dzieci, Wczesnych i Przymusowych','miedzynarodowy-dzien-likwidacji-malzenstw-dzieci','miedzynarodowe'],
   [29,11,'Dzień Podchorążego','dzien-podchorazego','branzowe'],
-  [30,11,'Andrzejki','andrzejki','nieoficjalne'],
+  [29,11,'Andrzejki','andrzejki','nieoficjalne'],
   [4,12,'Barbórka (Dzień Górnika)','barbarka','branzowe'],
   [1,12,'Światowy Dzień AIDS','dzien-aids','miedzynarodowe'],
   [3,12,'Międzynarodowy Dzień Osób z Niepełnosprawnościami','dzien-osob-niepelnosprawnych','miedzynarodowe'],

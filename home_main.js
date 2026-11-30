@@ -861,7 +861,7 @@ function getMoonRiseSet(year,month,day,lat,lon){
     [...mdFromEaster(60),'Boże Ciało'],
   ];
   // Tłusty Czwartek = 52 dni przed Wielkanocą (nie na sztywno 12 II — to data z 2026); równonoc/przesilenia z seasonDateFor(y,…) (Meeus), nie na sztywno
-  const NAMED_DAYS=[[...mdFromEaster(-52),'Tłusty Czwartek'],[14,2,'Walentynki'],[8,3,'Dzień Kobiet'],[...seasonDateFor(y,0),'Dzień Wiosny'],[26,5,'Dzień Matki'],[1,6,'Dzień Dziecka'],[23,6,'Dzień Ojca'],[...seasonDateFor(y,1),'Przesilenie letnie'],[31,10,'Halloween'],[2,11,'Dzień Zaduszny'],[30,11,'Andrzejki'],[6,12,'Mikołajki'],[...seasonDateFor(y,3),'Przesilenie zimowe'],[24,12,'Wigilia'],[31,12,'Sylwester']];
+  const NAMED_DAYS=[[...mdFromEaster(-52),'Tłusty Czwartek'],[14,2,'Walentynki'],[8,3,'Dzień Kobiet'],[...seasonDateFor(y,0),'Dzień Wiosny'],[26,5,'Dzień Matki'],[1,6,'Dzień Dziecka'],[23,6,'Dzień Ojca'],[...seasonDateFor(y,1),'Przesilenie letnie'],[31,10,'Halloween'],[2,11,'Dzień Zaduszny'],[29,11,'Andrzejki'],[6,12,'Mikołajki'],[...seasonDateFor(y,3),'Przesilenie zimowe'],[24,12,'Wigilia'],[31,12,'Sylwester']];
   // Ikony świąt wg sluga (nie wg nazwy — nazwy z bazy są dłuższe niż klucze starych map, więc większość świąt dostawała 📅;
   // flagi 🇵🇱 Windows rysuje jako litery „PL”, dlatego święta państwowe mają 🏛️). Fallback: stare mapy po nazwie, potem 📅.
   // Flaga Polski jako SVG w stylu emoji (Windows nie rysuje flag 🇵🇱 — pokazuje „PL”); używana przy 4 świętach narodowych.
