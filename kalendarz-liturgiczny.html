@@ -83,6 +83,8 @@
     .footer-copy { font-size:.75rem; color:var(--muted); }
     @media(max-width:600px){ .page{padding-left:12px;padding-right:12px} .topnav{padding:0 12px}.nav-links{display:none}.today-card{flex-direction:column;text-align:center}}
 
+    @media(max-width:768px){ .season-row{flex-wrap:wrap;row-gap:.35rem} .season-name{flex:1 1 calc(100% - 14px - 1rem)} .season-range{flex-basis:100%;padding-left:calc(14px + 1rem)} }
+
     body{animation:pageIn .28s ease both}
     @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
     body.page-out{animation:pageOut .22s ease forwards}
@@ -195,7 +197,7 @@
   <h2 class="section-title" id="feastsTitle">Najważniejsze święta i uroczystości</h2>
   <div class="feast-tools">
     <input type="text" id="feastSearch" class="feast-search-input" placeholder="Szukaj święta, np. Boże Ciało…" aria-label="Szukaj święta">
-    <select id="yearSelect" class="feast-year-select" aria-label="Wybierz rok"></select>
+    <select id="yearSelect" class="feast-year-select" aria-label="Wybierz rok liturgiczny"></select>
   </div>
   <div class="feasts-grid" id="feastsGrid"></div>
   <div class="feast-empty" id="feastEmpty" style="display:none;">Brak świąt pasujących do wyszukiwania.</div>
@@ -281,17 +283,19 @@
     return new Date(year, month-1, day);
   }
 
+  // 1. niedziela Adwentu danego roku kalendarzowego (4. niedziela przed Bożym Narodzeniem)
+  function adventStart(year){
+    return addDays(sundayOnOrBefore(new Date(year,11,24)),-21);
+  }
+  // rok liturgiczny oznaczamy rokiem, w którym się zaczyna: 2026 = 2026/2027
+  function liturgicalYearOf(d){
+    return d>=adventStart(d.getFullYear()) ? d.getFullYear() : d.getFullYear()-1;
+  }
+
   function computeLiturgicalData(today){
     const y=today.getFullYear();
-    // Adwent danego roku kalendarzowego (4. niedziela przed Bożym Narodzeniem)
-    function adventStart(year){
-      const dec24=new Date(year,11,24);
-      const advent4=sundayOnOrBefore(dec24);
-      return addDays(advent4,-21);
-    }
     const advent1ThisYear=adventStart(y);
     const advent1PrevYear=adventStart(y-1);
-    const advent1NextYear=adventStart(y+1);
 
     // rok liturgiczny obejmujący "today"
     const litYearStart = today>=advent1ThisYear ? advent1ThisYear : advent1PrevYear;
@@ -333,17 +337,14 @@
       {name:'Okres zwykły II (po Zesłaniu Ducha Świętego)', from:addDays(pentecost,1), to:addDays(christKingDate,6), color:'green', note:'Niedziela Chrystusa Króla kończy rok liturgiczny — biały'},
     ];
 
-    // Świętego Józefa: zwykle 19 marca, ale wg tej samej ogólnej normy liturgicznej co
-    // Zwiastowanie (uroczystości nie przyjmują niedziel Wielkiego Postu ani Wielkiego
-    // Tygodnia/Oktawy Wielkanocy) — gdy data wypada w niedzielę Wielkiego Postu, przenosi
-    // się na poniedziałek; gdy wypada od Niedzieli Palmowej do soboty w Oktawie Wielkanocy
-    // włącznie, przenosi się na poniedziałek po II Niedzieli Wielkanocnej (Easter+8).
-    // Reguła zweryfikowana na udokumentowanym przypadku 2023 (19 marca wypadło w IV Niedzielę
-    // Wielkiego Postu, uroczystość faktycznie obchodzona 20.03.2023). Dotyczy też 2028, 2034
-    // (niedziela) oraz rzadziej samego Wielkiego Tygodnia (np. 2035).
+    // Świętego Józefa: zwykle 19 marca. W niedzielę Wielkiego Postu przenosi się na
+    // poniedziałek (przypadek 2023: obchód 20.03). W Wielkim Tygodniu (od Niedzieli
+    // Palmowej do Wielkiej Soboty) przenosi się WSTECZ, na sobotę przed Niedzielą Palmową
+    // (reguła od 2008 r., obchód 15.03.2008; dotyczy też 2035 i 2046). Inaczej niż
+    // Zwiastowanie, które idzie za Oktawę Wielkanocy.
     const josephNaive=new Date(epiphany.getFullYear(),2,19);
-    const josephDate = (josephNaive>=palmSunday && josephNaive<=addDays(easter,6))
-      ? addDays(easter,8)
+    const josephDate = (josephNaive>=palmSunday && josephNaive<easter)
+      ? addDays(palmSunday,-1)
       : (josephNaive.getDay()===0 ? addDays(josephNaive,1) : josephNaive);
 
     // Zwiastowanie Pańskie: zwykle 25 marca, ale gdy ta data wypada od Niedzieli Palmowej
@@ -368,10 +369,17 @@
     const johnBaptistNaive=new Date(epiphany.getFullYear(),5,24);
     const johnBaptistDate = sameDay(johnBaptistNaive,addDays(easter,68)) ? addDays(johnBaptistNaive,-1) : johnBaptistNaive;
 
+    // 26 grudnia w niedzielę obchodzi się święto Świętej Rodziny, a 15 września w niedzielę
+    // wspomnienie Matki Bożej Bolesnej ustępuje niedzieli (omitted = nie wpływa na kartę "Dzisiaj").
+    const stephenDate=new Date(christmasThisLitYear.getFullYear(),11,26);
+    const sorrowsDate=new Date(epiphany.getFullYear(),8,15);
+    const stephenOmitted=stephenDate.getDay()===0;
+    const sorrowsOmitted=sorrowsDate.getDay()===0;
+
     const fixed=[
       {date:new Date(christmasThisLitYear.getFullYear(),11,8), name:'Niepokalane Poczęcie NMP', color:'white', rank:'Uroczystość', slug:'niepokalane-poczecie-nmp'},
       {date:christmasThisLitYear, name:'Boże Narodzenie', color:'white', rank:'Uroczystość', obligatory:true, slug:'boze-narodzenie'},
-      {date:new Date(christmasThisLitYear.getFullYear(),11,26), name:'Św. Szczepana, pierwszego męczennika', color:'red', rank:'Święto', slug:'szczepana-pierwszego-meczennika'},
+      {date:stephenDate, name:'Św. Szczepana, pierwszego męczennika', color:'red', rank:'Święto', slug:'szczepana-pierwszego-meczennika', omitted:stephenOmitted, note:stephenOmitted?'W tym roku to niedziela — obchodzone jest święto Świętej Rodziny':''},
       {date:new Date(epiphany.getFullYear(),0,1), name:'Świętej Bożej Rodzicielki Maryi', color:'white', rank:'Uroczystość — Nowy Rok', obligatory:true, slug:'swietej-bozej-rodzicielki-maryi'},
       {date:epiphany, name:'Objawienie Pańskie (Trzech Króli)', color:'white', rank:'Uroczystość', obligatory:true, slug:'objawienie-panskie'},
       {date:josephDate, name:'Świętego Józefa, Oblubieńca NMP'+(sameDay(josephDate,josephNaive)?'':' (przeniesione)'), color:'white', rank:'Uroczystość', slug:'swietego-jozefa'},
@@ -390,7 +398,7 @@
       {date:new Date(epiphany.getFullYear(),5,29), name:'Świętych Apostołów Piotra i Pawła', color:'red', rank:'Uroczystość', slug:'piotra-i-pawla'},
       {date:new Date(epiphany.getFullYear(),7,15), name:'Wniebowzięcie NMP', color:'white', rank:'Uroczystość', obligatory:true, slug:'wniebowziecie-nmp'},
       {date:new Date(epiphany.getFullYear(),8,14), name:'Podwyższenie Krzyża Świętego', color:'red', rank:'Święto', slug:'podwyzszenie-krzyza-swietego'},
-      {date:new Date(epiphany.getFullYear(),8,15), name:'Matki Bożej Bolesnej', color:'red', rank:'Wspomnienie obowiązkowe', slug:'matki-bozej-bolesnej'},
+      {date:sorrowsDate, name:'Matki Bożej Bolesnej', color:'white', rank:'Wspomnienie obowiązkowe', slug:'matki-bozej-bolesnej', omitted:sorrowsOmitted, note:sorrowsOmitted?'W tym roku to niedziela — wspomnienia się nie obchodzi':''},
       {date:new Date(epiphany.getFullYear(),10,1), name:'Wszystkich Świętych', color:'white', rank:'Uroczystość', obligatory:true, slug:'wszystkich-swietych'},
       {date:new Date(epiphany.getFullYear(),10,2), name:'Wspomnienie wszystkich wiernych zmarłych (Zaduszki)', color:'violet', rank:'Wspomnienie', slug:'zaduszki'},
       {date:christKingDate, name:'Jezusa Chrystusa Króla Wszechświata', color:'white', rank:'Uroczystość — koniec roku liturgicznego', slug:'chrystusa-krola-wszechswiata'},
@@ -406,12 +414,13 @@
     // jako zwykły zielony dzień, mimo że siatka "Najważniejsze święta" niżej na tej samej
     // stronie poprawnie oznacza je jako białe/czerwone/fioletowe uroczystości.
     let todayName=active?active.name:'Okres zwykły', todayColor=active?active.color:'green';
-    const todayFixedFeast=fixed.find(f=>sameDay(today,f.date));
+    const todayFixedFeast=fixed.find(f=>!f.omitted && sameDay(today,f.date));
     if(sameDay(today,goodFriday)){ todayName='Wielki Piątek — Męka Pańska'; todayColor='red'; }
     else if(sameDay(today,holyThursday)){ todayName='Wielki Czwartek — Msza Wieczerzy Pańskiej'; todayColor='white'; }
     else if(sameDay(today,easter)){ todayName='Niedziela Zmartwychwstania Pańskiego'; todayColor='white'; }
     else if(sameDay(today,pentecost)){ todayName='Zesłanie Ducha Świętego'; todayColor='red'; }
     else if(sameDay(today,christmasThisLitYear)){ todayName='Boże Narodzenie'; todayColor='white'; }
+    else if(stephenOmitted && sameDay(today,stephenDate)){ todayName='Świętej Rodziny: Jezusa, Maryi i Józefa'; todayColor='white'; }
     else if(todayFixedFeast){ todayName=todayFixedFeast.name; todayColor=todayFixedFeast.color; }
     else if(active && active.name.indexOf('Adwent')===0){
       const dow=today.getDay();
@@ -428,17 +437,15 @@
       }
     }
 
-    // numeracja tygodni okresu zwykłego
+    // numeracja tygodni okresu zwykłego — tydzień zaczyna się w niedzielę. Niedziela Chrztu
+    // Pańskiego otwiera 1. tydzień, niedziela Chrystusa Króla otwiera 34. (ostatni).
     let weekLabel=null;
-    const mondayOrdinary1=addDays(baptismOfLord,1);
+    const weekSunday=sundayOnOrBefore(today);
     if(active===seasons[2]){
-      const wn=Math.floor((today-mondayOrdinary1)/(7*86400000))+1;
+      const wn=Math.round((weekSunday-baptismOfLord)/(7*86400000))+1;
       weekLabel=wn+'. tydzień okresu zwykłego';
     } else if(active===seasons[6]){
-      const mondayAfterPentecost=addDays(pentecost,1);
-      const totalWeeksPart2=Math.round((christKingDate-mondayAfterPentecost)/(7*86400000))+1;
-      const weekIndexFromStart=Math.floor((today-mondayAfterPentecost)/(7*86400000));
-      const wn=34-totalWeeksPart2+1+weekIndexFromStart;
+      const wn=34-Math.round((christKingDate-weekSunday)/(7*86400000));
       weekLabel=wn+'. tydzień okresu zwykłego';
     }
 
@@ -451,18 +458,33 @@
     const sel=document.getElementById('yearSelect');
     let opts='';
     for(let y=currentYear-2; y<=currentYear+5; y++){
-      opts+='<option value="'+y+'"'+(y===currentYear?' selected':'')+'>'+y+'</option>';
+      opts+='<option value="'+y+'"'+(y===currentYear?' selected':'')+'>'+y+'/'+(y+1)+'</option>';
     }
     sel.innerHTML=opts;
   }
 
+  // potoczne nazwy, po których też można szukać
+  const ALIASES={
+    'swietej-bozej-rodzicielki-maryi':'Nowy Rok',
+    'sroda-popielcowa':'Popielec',
+    'niedziela-palmowa':'Kwietna',
+    'niedziela-zmartwychwstania-panskiego':'Wielkanoc Wielka Niedziela',
+    'zeslanie-ducha-swietego':'Zielone Świątki',
+    'narodzenie-jana-chrzciciela':'Noc świętojańska Sobótka',
+    'wniebowziecie-nmp':'Matki Boskiej Zielnej',
+    'szczepana-pierwszego-meczennika':'Drugi dzień świąt'
+  };
+  // bez wielkości liter i polskich znaków: "jozef" znajduje "Józefa"
+  function normalizeText(s){
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+  }
+
   function applyFeastFilter(){
-    const q=document.getElementById('feastSearch').value.trim().toLowerCase();
+    const q=normalizeText(document.getElementById('feastSearch').value.trim());
     const cards=[...document.querySelectorAll('#feastsGrid .feast-card')];
     let visible=0;
     cards.forEach(card=>{
-      const name=(card.querySelector('.feast-name').textContent||'').toLowerCase();
-      const match=!q || name.includes(q);
+      const match=!q || card.dataset.search.includes(q);
       card.style.display=match?'':'none';
       if(match) visible++;
     });
@@ -494,12 +516,14 @@
     grid.innerHTML=data.fixed.map(f=>{
       const cc=COLORS[f.color];
       const isToday=useRealBadges && sameDay(f.date,anchorDate);
-      return '<a class="feast-card'+(isToday?' today':'')+'" href="/swieta-liturgiczne/'+f.slug+'/">'
+      const search=normalizeText(f.name+' '+(ALIASES[f.slug]||''));
+      return '<a class="feast-card'+(isToday?' today':'')+'" data-search="'+search+'" href="/swieta-liturgiczne/'+f.slug+'/">'
         +'<span class="feast-dot" style="background:'+cc.hex+';border-color:'+(cc.border||cc.hex)+'"></span>'
         +'<div class="feast-info">'
         +'<div class="feast-date">'+fmtDate(f.date)+(isToday?' <span class="today-badge">Dziś</span>':'')+'</div>'
         +'<div class="feast-name">'+f.name+(f.obligatory?' <span class="obligatory-badge">Nakazane</span>':'')+'</div>'
         +'<div class="feast-rank">'+f.rank+' · kolor '+cc.label+'</div>'
+        +(f.note?'<div class="feast-rank">'+f.note+'</div>':'')
         +'</div></a>';
     }).join('');
 
@@ -532,14 +556,14 @@
     document.getElementById('todayDate').textContent=fmtDate(today);
     document.getElementById('todayWeek').textContent=data.weekLabel||'';
 
-    populateYearSelect(today.getFullYear());
+    populateYearSelect(liturgicalYearOf(today));
     renderFeastsAndSeasons(today, true);
 
     document.getElementById('feastSearch').addEventListener('input', applyFeastFilter);
     document.getElementById('yearSelect').addEventListener('change', e=>{
       const y=parseInt(e.target.value,10);
-      const isRealYear=(y===realToday.getFullYear());
-      const anchor=isRealYear?realToday:new Date(y,6,1);
+      const isRealYear=(y===liturgicalYearOf(realToday));
+      const anchor=isRealYear?realToday:new Date(y+1,6,1);
       renderFeastsAndSeasons(anchor, isRealYear);
     });
   }
