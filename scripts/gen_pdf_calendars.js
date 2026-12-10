@@ -136,6 +136,8 @@ function monthlyHtml(y) {
       if (c.free) lines += `<div class="hol">${esc(c.free)}</div>`;
       else {
         const list = (obs.get(`${m}-${c.d}`) || []).slice().sort((a, b) => Math.min(...a.types.map(t => OBS_PRIORITY.indexOf(t)).filter(i => i >= 0)) - Math.min(...b.types.map(t => OBS_PRIORITY.indexOf(t)).filter(i => i >= 0)));
+        // 14.02 w druku zostają Walentynki, choć święto państwowe ma wyższy priorytet
+        if (m === 2 && c.d === 14) list.sort((a, b) => b.name.startsWith('Walentynki') - a.name.startsWith('Walentynki'));
         if (list.length) lines += `<div class="obs">${esc(list[0].name.replace(/\s*\(.*\)$/, ''))}</div>`;
       }
       const nm = C.mainNames(m, c.d).slice(0, 3).join(', ');
