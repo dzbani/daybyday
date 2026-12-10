@@ -79,7 +79,8 @@
     actions.appendChild(button('Akceptuję', 'granted'));
     box.appendChild(text);
     box.appendChild(actions);
-    document.body.appendChild(box);
+    // do <html>, nie do <body>: animacja pageIn zostawia na body transform i baner „fixed” lądował na dole dokumentu
+    document.documentElement.appendChild(box);
   }
 
   window.dbdCookieSettings = show;
