@@ -65,6 +65,9 @@ const KNOWN_FIXED = new Set([
   'dzien-matki', 'dzien-ojca', 'dzien-handlowca', 'dzien-kolejarza', 'dzien-metalowca', 'dzien-architekta',
   'dzien-drukarza', 'dzien-energetyka', 'dzien-pokoju', 'swiatowy-dzien-jablka', 'swiatowy-dzien-ptakow', 'swiatowy-dzien-serca',
   'miedzynarodowy-dzien-ograniczania-skutkow-katastrof', 'swiatowy-dzien-drzewa',
+  // 11.12.2026: tekst wspomina inne święto o ruchomej dacie (Dni Morza kończone w ostatnią niedzielę czerwca;
+  // amerykański National Hot Dog Day w trzecią środę lipca) — sam dzień 1.07 / 4.07 jest stały
+  'dzien-morza', 'swieto-hot-doga',
 ]);
 
 let problems = 0;
