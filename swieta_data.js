@@ -117,7 +117,7 @@ const SWIETA_DATA_STATIC=[
   [29,8,'Dzień Strażnika Gminnego i Miejskiego','dzien-straznika-miejskiego','branzowe'],
   [31,8,'Dzień Solidarności i Wolności','dzien-solidarnosci','panstwowe'],
   [31,8,'Święto Kawalerii Polskiej','swieto-kawalerii-polskiej','branzowe'],
-  [1,9,'Rocznica wybuchu II Wojny Światowej (1939)','rocznica-1-wrzesnia','historyczne'],
+  [1,9,'Rocznica wybuchu II wojny światowej (1939)','rocznica-1-wrzesnia','historyczne'],
   [1,9,'Dzień Weterana Walk o Niepodległość Rzeczypospolitej Polskiej','dzien-weterana-walk-o-niepodleglosc-rzeczypospolitej-polskiej','panstwowe'],
   [1,9,'Światowy Dzień Modlitwy o Ochronę Stworzenia','dzien-modlitwy-o-ochrone-stworzenia','koscielne'],
   [10,9,'Narodowy Dzień Polskich Dzieci Wojny','dzien-polskich-dzieci-wojny','panstwowe'],
