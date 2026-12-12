@@ -80,6 +80,7 @@ const SWIETA_FLOATING=[
   {slug:"swiatowy-dzien-godnosci",names:["Światowy Dzień Godności"],m:10,wd:3,n:3},
   {slug:"swiatowy-dzien-kaplana",names:["Światowy Dzień Kapłana"],m:10,wd:0,n:4},
   {slug:"miedzynarodowy-dzien-lamancow-jezykowych",names:["Międzynarodowy Dzień Łamańców Językowych"],m:11,wd:0,n:2},
+  {slug:"swiatowy-dzien-numbata",names:["Światowy Dzień Numbata"],m:11,wd:6,n:1},
   {slug:"swiatowy-dzien-jakosci",names:["Światowy Dzień Jakości"],m:11,wd:4,n:2},
   {slug:"swiatowy-dzien-pamieci-o-ofiarach-wypadkow-drogowych",names:["Światowy Dzień Pamięci o Ofiarach Wypadków Drogowych"],m:11,wd:0,n:3},
   {slug:"swiatowy-dzien-filozofii",names:["Światowy Dzień Filozofii"],m:11,wd:4,n:3},
