@@ -68,6 +68,8 @@ const KNOWN_FIXED = new Set([
   // 11.12.2026: tekst wspomina inne święto o ruchomej dacie (Dni Morza kończone w ostatnią niedzielę czerwca;
   // amerykański National Hot Dog Day w trzecią środę lipca) — sam dzień 1.07 / 4.07 jest stały
   'dzien-morza', 'swieto-hot-doga',
+  // 12.12.2026: opis wspomina dawny ruchomy termin topienia Marzanny; dzisiejsza data 21.03 jest stała
+  'topienie-marzanny',
 ]);
 
 let problems = 0;

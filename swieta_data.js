@@ -28,7 +28,7 @@ const SWIETA_DATA_STATIC=[
   [17,2,'Dzień Służby Cywilnej','dzien-sluzby-cywilnej','branzowe'],
   [14,2,'Walentynki — Dzień Zakochanych','walentynki','nieoficjalne'],
   [14,2,'Narodowy Dzień Pamięci Żołnierzy Armii Krajowej','dzien-pamieci-zolnierzy-armii-krajowej','panstwowe'],
-  [19,2,'Narodowy Dzień Nauki Polskiej','dzien-nauki-polskiej','panstwowe'],
+  [19,2,'Dzień Nauki Polskiej','dzien-nauki-polskiej','panstwowe'],
   [1,3,'Narodowy Dzień Pamięci „Żołnierzy Wyklętych”','dzien-pamieci-zolnierzy-wykletych','panstwowe'],
   [3,3,'Międzynarodowy Dzień Pisarzy i Pisarek','dzien-pisarzy','branzowe'],
   [5,3,'Międzynarodowy Dzień Świadomości Rozbrojenia i Nierozprzestrzeniania Broni','miedzynarodowy-dzien-swiadomosci-rozbrojenia','miedzynarodowe'],
