@@ -268,7 +268,7 @@ function buildPage(slug) {
   <p class="date">${esc(h.date)}</p>
   <div class="info">
     <div><b>Pochodzenie</b>${esc(h.origin || '')}</div>
-    <div><b>Obchodzone w</b>${esc(h.observed || '')}</div>
+    <div><b>Gdzie obchodzone</b>${esc(h.observed || '')}</div>
   </div>
   <div>${descHtml}</div>
   ${tradHtml ? `<div class="section-label">Tradycje i zwyczaje</div><ul>${tradHtml}</ul>` : ''}
