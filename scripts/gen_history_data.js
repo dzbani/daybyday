@@ -989,9 +989,38 @@ const ENTRY_FIXES = [
   { file: '12-13.json', y: 1917, re: /Krymska Republika Ludowa/, replace: 'Proklamowano Krymską Republikę Ludową (13 grudnia według kalendarza juliańskiego; w gregoriańskim 26 grudnia).' },
   // RNP Deata zalozono w 1941
   { file: '12-13.json', y: 1940, re: /Marcel Déat/, drop: true },
-  { file: '12-13.json', y: 1941, re: /Incydent na/, sub: ['który doprowadził do umieszczenia', 'który – według niektórych historyków – przyczynił się do umieszczenia'] },
+  { file: '12-13.json', y: 1941, re: /Incydent na/, replace: 'Incydent na Niʻihau na Hawajach (7–13 grudnia), który – według niektórych historyków – przyczynił się do umieszczenia w obozach internowania 120 tysięcy mieszkających w USA Japończyków i Amerykanów japońskiego pochodzenia.' },
   // 13 XII 1956 ONZ zatwierdzila polaczenie; formalnie Togo przylaczono w III 1957
   { file: '12-13.json', y: 1956, re: /Togo Brytyjskie/, replace: 'Zgromadzenie Ogólne ONZ zatwierdziło przyłączenie Togo Brytyjskiego do Złotego Wybrzeża (obecnie Ghana).' },
+  // audyt 13.12.2026
+  { file: '12-13.json', y: 1294, re: /Celestyn V/, sub: ['Celestyn V, jako pierwszy w historii papież, złożył urząd', 'Celestyn V złożył urząd papieski'] },
+  // Sejm uznał powstanie za narodowe 18 XII (wpis w 12-18)
+  { file: '12-13.json', y: 1830, re: /Sejm ogłosił wojnę z Rosją/, drop: true },
+  // 12 XII ogłoszono Maksymiliana II, Annę okrzyknięto 15 XII (wpis w 12-15, ENTRY_ADDS)
+  { file: '12-13.json', y: 1575, re: /Anna Jagiellonka/, drop: true },
+  { file: '12-13.json', y: 1345, re: /Dusemer/, sub: ['Heinrich IV Dusemer', 'Heinrich Dusemer'] },
+  { file: '12-13.json', y: 1308, re: /Gentilis/, sub: ['de Monte Florido nadał', 'de Monte Florido, nadał'] },
+  { file: '12-13.json', y: 1474, re: /Izabela I Kastylijska/, sub: ['została koronowana na królową', 'została ogłoszona królową'] },
+  { file: '12-13.json', y: 1642, re: /Abel Tasman/, replace: 'Holenderski żeglarz Abel Tasman jako pierwszy Europejczyk zobaczył Nową Zelandię.' },
+  { file: '12-13.json', y: 1643, re: /Rojalistów/, sub: ['Rojalistów', 'rojalistów'] },
+  { file: '12-13.json', y: 1855, re: /Roanoke/, sub: ['fregatę żaglową', 'fregatę parową'] },
+  // 13 XII atakowała Unia, nie konfederaci
+  { file: '12-13.json', y: 1862, re: /Fredericksburg/, replace: 'Wojna secesyjna: w I bitwie pod Fredericksburgiem (11–15 grudnia) wojska Unii, atakując umocnione pozycje konfederatów, poniosły ciężką klęskę.' },
+  { file: '12-13.json', y: 1867, re: /Clerkenwell/, sub: ['irlandzkich Fenian', 'irlandzkich fenian'] },
+  // traktat czterech mocarstw nie był sojuszem obronnym
+  { file: '12-13.json', y: 1921, re: /konferencji waszyngtońskiej/, replace: 'Podczas konferencji waszyngtońskiej zawarto 10-letni amerykańsko-brytyjsko-francusko-japoński traktat o wzajemnym poszanowaniu posiadłości i konsultacjach w sprawach Pacyfiku, w ramach którego został zniesiony brytyjsko-japoński układ sojuszniczy.' },
+  { file: '12-13.json', y: 1937, re: /Nankin/, replace: 'Wojna chińsko-japońska: armia japońska zdobyła Nankin i rozpoczęła masakrę ludności cywilnej.' },
+  // Flandin był wicepremierem Vichy, nie premierem po raz drugi
+  { file: '12-13.json', y: 1940, re: /Flandin/, replace: 'Pierre-Étienne Flandin zastąpił Pierre’a Lavala jako wicepremier rządu Vichy.' },
+  { file: '12-13.json', y: 1941, re: /Huaraz/, sub: ['Ponad 6 tys. osób', 'Co najmniej 1600 osób'] },
+  { file: '12-13.json', y: 1962, re: /Relay 1/, sub: ['pierwszego satelitę telekomunikacyjnego', 'satelitę telekomunikacyjnego'] },
+  { file: '12-13.json', y: 1980, re: /dropi/, replace: 'Nieznani sprawcy zabili 9 zagrożonych wyginięciem dropi z hodowli w Siemianicach, a dwa lata później kolejne dwa. Ostatni polski drop padł w 1989 roku.' },
+  { file: '12-13.json', y: 1980, re: /Wacława/, sub: ['na Placu Wacława', 'na placu Wacława'] },
+  { file: '12-13.json', y: 2006, re: /Delfin chiński/, sub: ['Od tego czasu nie zaobserwowano ani jednego osobnika.', 'Od tego czasu nie ma potwierdzonych obserwacji.'] },
+  { file: '12-13.json', y: 2006, re: /Flandrii/, replace: 'Belgijska telewizja RTBF nadała fikcyjną wiadomość o secesji Flandrii.' },
+  { file: '12-13.json', y: 2014, re: /Ida/, replace: 'Polsko-duński film Ida w reżyserii Pawła Pawlikowskiego podczas 27. ceremonii wręczenia Europejskich Nagród Filmowych w Rydze zdobył pięć nagród: dla najlepszego europejskiego filmu, za reżyserię, scenariusz i zdjęcia oraz nagrodę publiczności.' },
+  { file: '12-13.json', y: 2020, re: /Rozwadów/, sub: ['Rozwadów kończąc', 'Rozwadów, kończąc'] },
+  { file: '12-13.json', y: 2022, re: /Kinszasie/, sub: ['dziesiątki zostało rannych', 'dziesiątki zostały ranne'] },
   // --- 14 XII ---
   // Kriezis premierem od 24 XII 1849 (jest w 12-24)
   { file: '12-14.json', y: 1849, re: /Kriezis/, drop: true },
@@ -1199,8 +1228,12 @@ const ENTRY_FIXES = [
   // ugoda Arafat-Husajn: Kair 27 IX 1970; "31 X" tylko na jednym blogu, "300 tys. uchodzcow" bez zrodla
   { file: '10-31.json', y: 1970, re: /Arafat podpisał ugodę/, drop: true },
 ];
+// Wpisy dopisywane ręcznie (gdy wydarzenie trzeba przenieść na inny dzień).
+const ENTRY_ADDS = [
+  { file: '12-15.json', y: 1575, t: 'Szlachta okrzyknęła Annę Jagiellonkę królem Polski, przydając jej na małżonka księcia Siedmiogrodu Stefana Batorego.' },
+];
 function applyEntryFixes(file, events) {
-  return events
+  const out = events
     .map(e => {
       const fx = ENTRY_FIXES.find(f => f.file === file && f.y === e.y && f.re.test(e.t));
       if (!fx) return e;
@@ -1209,6 +1242,13 @@ function applyEntryFixes(file, events) {
       return { ...e, ...(fx.toYear ? { y: fx.toYear } : {}), t: fx.sub ? e.t.replace(fx.sub[0], fx.sub[1]) : (fx.replace || e.t) };
     })
     .filter(Boolean);
+  for (const a of ENTRY_ADDS.filter(x => x.file === file)) {
+    if (out.some(e => e.y === a.y && e.t === a.t)) continue;
+    // wpisy polskie są na początku, więc wstawiamy przed pierwszym późniejszym rokiem
+    const i = out.findIndex(e => e.y > a.y);
+    out.splice(i < 0 ? out.length : i, 0, { y: a.y, t: a.t });
+  }
+  return out;
 }
 
 function isBroken(t) {
