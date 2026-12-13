@@ -375,10 +375,10 @@ function buildStaticPage(day) {
   const astroHtml = `<p>Wschód słońca: <strong>${esc(sun.rise)}</strong> · Zachód: <strong>${esc(sun.set)}</strong> · Długość dnia: ${esc(sun.len)}</p><p>Słońce w znaku: ${esc(zodiac)}</p>`;
 
   const metaDescParts = [];
-  if (day.names.length) metaDescParts.push(`imieniny obchodzą ${mainNames.slice(0, 3).join(', ')}`);
-  if (day.holidays.length) metaDescParts.push(`${day.holidays.length} świąt i dni tematycznych`);
-  metaDescParts.push(`wschód słońca o ${sun.rise}`);
-  const metaDesc = truncateDesc(`${dateLabel}: ${metaDescParts.join(', ')}. Sprawdź, co przypada na ten dzień.`);
+  if (day.names.length) metaDescParts.push(`Imieniny: ${mainNames.slice(0, 3).join(', ')}`);
+  if (day.holidays.length) metaDescParts.push(`Święta i dni tematyczne: ${day.holidays.length}`);
+  metaDescParts.push(`Wschód słońca o ${sun.rise}`);
+  const metaDesc = truncateDesc(`${dateLabel}. ${metaDescParts.join('. ')}. Sprawdź, co przypada na ten dzień.`);
 
   const prevIdx = (day.doy - 2 + 366) % 366;
   const nextIdx = day.doy % 366;

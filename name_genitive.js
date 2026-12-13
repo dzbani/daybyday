@@ -2,6 +2,13 @@
 // Imiona spoza tej mapy nadal uzywaja (niepoprawnej gramatycznie) formy mianownika jako fallback,
 // zeby brak wpisu nie psul strony - patrz uzycie w imieniny.html i scripts/gen_static_pages.js.
 const NAME_GENITIVE = {
+  "Antioch": "Antiocha",
+  "Aubert": "Auberta",
+  "Auksencja": "Auksencji",
+  "Auksencjusz": "Auksencjusza",
+  "Auksenty": "Auksentego",
+  "Jodok": "Jodoka",
+  "Walentyn": "Walentyna",
   "Anna": "Anny",
   "Katarzyna": "Katarzyny",
   "Małgorzata": "Małgorzaty",

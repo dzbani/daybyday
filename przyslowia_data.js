@@ -368,7 +368,7 @@ const PROVERBS = {
     { d:10,  names:'Julia',                                  p:['Gdy ptaki o północy latają, mroźną zimę przepowiadają.','Grudzień ziemię grudzi dla zwierząt i ludzi.'] },
     { d:11,  names:'Damazy',                                 p:['Grudzień daje się we znaki tym, co późno kopią ziemniaki.','Kto bez kożucha grudzień przechodzi, w Jana ciepło mu zaszkodzi.'] },
     { d:12,  names:'Joanna, Aleksander',                     p:['W zimie odkryte ucho, to w lecie sucho.','Dłużej świat zima ziębi, niż lato zagrzewa.'] },
-    { d:13,  names:'Łucja',                                  p:['Łucja dnia przyczyni czy nocy — ciemności nie zmniejszy.','Święta Łucja dnia przyrzuca.','Po świętej Łucji dzień trwa najkrócej.'] },
+    { d:13,  names:'Łucja',                                  p:['Na świętą Łucę noc się ze dniem tłuce.','Święta Łucja dnia przyrzuca.','Po świętej Łucji dzień trwa najkrócej.'] },
     { d:14,  names:'Jan, Izydor',                            p:['Grudzień najgorszy zaś, bo największych mrozów czas.','Taką pogodę Nowy Rok przynosi, jaka na Jana od Krzyża się głosi.'] },
     { d:15,  names:'Celina',                                 p:['Jak w zimie piecze, to w lecie ciecze.','Czym w grudniu większy mróz, tym do worka zboże bardziej włóż.'] },
     { d:16,  names:'Albina',                                 p:['Grudzień zimny, śniegiem przykryty, daje rok w zboże obfity.','Gdyby kiedy w grudniu grzmiało, wiatrów byłoby niemało.'] },

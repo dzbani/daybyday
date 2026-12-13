@@ -308,7 +308,7 @@ function buildTrendChart(name) {
       ${xLabels}
       ${yLabelsSvg}
     </svg>
-    <div style="font-size:.7rem;color:var(--muted);margin-top:.25rem">źródło: dane.gov.pl · imiona pierwsze nadawane noworodkom</div>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:.25rem">źródło: dane.gov.pl · imiona pierwsze nadawane noworodkom</div>${vals.some(v => v === 0) ? '<div style="font-size:.7rem;color:var(--muted)">Dane pomijają imiona nadane w roku mniej niż 5 razy (od 2013 r. mniej niż 2 razy); takie lata pokazano jako 0.</div>' : ''}
     ${narrative ? `<div style="font-size:.85rem;line-height:1.6;color:var(--text);margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--border)">${narrative}</div>` : ''}
   </div>`;
 }
@@ -330,23 +330,25 @@ function buildTrendNarrative(name, vals, years) {
   const pct = val2000 > 0 ? Math.round((val2024 - val2000) / val2000 * 100) : null;
   const fmt = n => n.toLocaleString('pl-PL');
   // „w 2025 roku 3 razy” albo „w 2025 roku nie nadano go ani razu” (nigdy „0 razy”)
-  const inLast = val2024 ? `w ${lastYear} roku ${fmt(val2024)} ${trendOdmiana(val2024)}` : `w ${lastYear} roku nie nadano go ani razu`;
+  // dane pomijają imiona nadane mniej niż 5 razy w roku (od 2013: 2), więc 0 to nie „ani razu”
+  const atMost = y => y >= 2013 ? 'najwyżej raz' : 'najwyżej 4 razy';
+  const inLast = val2024 ? `w ${lastYear} roku ${fmt(val2024)} ${trendOdmiana(val2024)}` : `w ${lastYear} roku nadano je ${atMost(lastYear)}`;
 
   let sentence;
   const nonZeroYears = vals.filter(v => v > 0).length;
   const fallenFromPeak = peakYear < lastYear && val2024 < peakVal * 0.7;
 
   if (nonZeroYears === 1 && val2000 === 0 && val2024 === 0) {
-    return `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> pojawia się tylko w ${peakYear} roku (${fmt(peakVal)} ${trendOdmiana(peakVal)}).`;
+    return `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> figuruje tylko w ${peakYear} roku (${fmt(peakVal)} ${trendOdmiana(peakVal)}).`;
   } else if (val2000 >= 3 && pct !== null && pct >= 30 && fallenFromPeak) {
     return `W 2000 roku imię <strong>${name}</strong> nadano ${fmt(val2000)} ${trendOdmiana(val2000)}, a w ${lastYear} roku ${fmt(val2024)} ${trendOdmiana(val2024)}. Szczyt popularności przypadł na ${peakYear} rok (${fmt(peakVal)} ${trendOdmiana(peakVal)}) i od tego czasu nadań jest wyraźnie mniej.`;
   } else if (val2000 === 0 && val2024 === 0 && peakVal >= 2 && peakYear > 2000 && peakYear < lastYear) {
     const peakText = firstYear === peakYear
       ? `i wtedy nadano je najczęściej (${fmt(peakVal)} ${trendOdmiana(peakVal)})`
       : `, a najczęściej nadano je w ${peakYear} roku (${fmt(peakVal)} ${trendOdmiana(peakVal)})`;
-    return `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> pojawiło się dopiero w ${firstYear} roku${peakText.startsWith(',') ? '' : ' '}${peakText}; ${inLast}.`;
+    return `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> po raz pierwszy figuruje w ${firstYear} roku${peakText.startsWith(',') ? '' : ' '}${peakText}; ${inLast}.`;
   } else if (val2000 === 0 && val2024 >= 5 && firstYear > 2000) {
-    sentence = `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> pojawia się dopiero od ${firstYear} roku, a w ${lastYear} roku otrzymało je już ${fmt(val2024)} ${trendOdmiana(val2024)}.`;
+    sentence = `W danych o nadaniach imion z lat 2000–${lastYear} imię <strong>${name}</strong> po raz pierwszy figuruje w ${firstYear} roku, a w ${lastYear} roku nadano je ${fmt(val2024)} ${trendOdmiana(val2024)}.`;
   } else if (val2000 >= 10 && val2024 <= 2) {
     sentence = `W ciągu ostatnich ${lastYear - 2000} lat imię <strong>${name}</strong> niemal całkowicie zniknęło z polskich metryk — w 2000 roku nadano je ${fmt(val2000)} ${trendOdmiana(val2000)}, a ${val2024 ? `w ${lastYear} roku zaledwie ${fmt(val2024)} ${trendOdmiana(val2024)}` : inLast}.`;
   } else if (val2000 >= 10 && pct !== null && pct <= -50) {
@@ -356,14 +358,14 @@ function buildTrendNarrative(name, vals, years) {
   } else if (val2000 >= 3 && pct !== null && pct >= 100) {
     const multiplier = val2024 / val2000;
     const whole = Math.floor(multiplier), rest = multiplier - whole;
-    const growthText = multiplier >= 3 ? (rest === 0 ? `${whole}-krotnie` : rest < 0.5 ? `ponad ${whole}-krotnie` : `niemal ${whole + 1}-krotnie`) : `o ${pct}%`;
+    const growthText = multiplier >= 3 ? (rest === 0 ? `${whole}-krotny` : rest < 0.5 ? `ponad ${whole}-krotny` : `niemal ${whole + 1}-krotny`) : `o ${pct}%`;
     const zaledwie = val2000 < 500 ? 'zaledwie ' : '';
     sentence = `Popularność imienia <strong>${name}</strong> gwałtownie wzrosła w ciągu ostatnich ${lastYear - 2000} lat — z ${zaledwie}${fmt(val2000)} ${trendOdmiana(val2000)} w 2000 roku do ${fmt(val2024)} ${trendOdmiana(val2024)} w ${lastYear} roku (wzrost ${growthText}).`;
   } else if (val2000 >= 3 && pct !== null && pct >= 30) {
     sentence = `Imię <strong>${name}</strong> zyskuje na popularności — w 2000 roku nadano je ${fmt(val2000)} ${trendOdmiana(val2000)}, a w ${lastYear} roku już ${fmt(val2024)} ${trendOdmiana(val2024)}.`;
   } else if (val2000 === 0) {
     // start od zera: „stabilna… wtedy 0 razy” brzmiało absurdalnie (audyt 19.11.2026)
-    sentence = `Imię <strong>${name}</strong> nadawane jest sporadycznie — w 2000 roku nie nadano go ani razu, a ${inLast}.`;
+    sentence = `Imię <strong>${name}</strong> nadawane jest sporadycznie — w 2000 roku nadano je ${atMost(2000)}, a ${inLast}.`;
   } else if (Math.min(...vals) > 0 && Math.max(...vals) <= Math.min(...vals) * 1.3) {
     // „stabilna” tylko wtedy, gdy KAZDY rok miesci sie w waskim przedziale, nie tylko pierwszy i ostatni
     sentence = `Popularność imienia <strong>${name}</strong> pozostaje względnie stabilna od 2000 roku — wtedy nadano je ${fmt(val2000)} ${trendOdmiana(val2000)}, a w ${lastYear} roku ${fmt(val2024)} ${trendOdmiana(val2024)}.`;
@@ -492,7 +494,7 @@ function buildPage(name) {
     + 'function nx(m,d){for(var k=0;k<5;k++){var c=new Date(t.getFullYear()+k,m-1,d);if(c.getMonth()!==m-1)continue;if(c>=t)return c;}return null;}'
     + 'function p2(x){return(x<10?"0":"")+x;}function ymd(c){return c.getFullYear()+p2(c.getMonth()+1)+p2(c.getDate());}function en(c){return new Date(c.getFullYear(),c.getMonth(),c.getDate()+1);}'
     + 'var e=document.getElementById("cd");if(e){var b=null;e.getAttribute("data-dates").split(",").forEach(function(s){var p=s.split("-"),c=nx(+p[0],+p[1]);if(c&&(!b||c<b.c))b={c:c,m:+p[0],d:+p[1]};});'
-    + 'if(b){var x=Math.round((b.c-t)/864e5),w=b.d+" "+L[b.m-1];e.textContent=x===0?"Imieniny "+e.getAttribute("data-name")+" są dziś ("+w+")!":x===1?"Najbliższe imieniny: jutro ("+w+")":"Najbliższe imieniny: "+w+" — za "+x+" dni";}}'
+    + 'if(b){var x=Math.round((b.c-t)/864e5),w=b.d+" "+L[b.m-1];e.textContent=x===0?"Dziś imieniny obchodzi "+e.getAttribute("data-name")+" ("+w+")!":x===1?"Najbliższe imieniny: jutro ("+w+")":"Najbliższe imieniny: "+w+" — za "+x+" dni";}}'
     + 'var T=' + jsStr(calTitle) + ',U=' + jsStr(calUrl) + ',S=' + jsStr(nameSlug(name)) + ',ch=document.querySelectorAll(".cal-chip[data-m]");'
     + 'for(var i=0;i<ch.length;i++){var a=ch[i],c=nx(+a.getAttribute("data-m"),+a.getAttribute("data-d"));if(c)a.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(T)+"&dates="+ymd(c)+"/"+ymd(en(c))+"&details="+encodeURIComponent(U)+"&recur="+encodeURIComponent("RRULE:FREQ=YEARLY")+"&trp=false";}'
     + 'var btn=document.getElementById("icsBtn"),wr=document.getElementById("icsWrap");if(btn&&wr){wr.hidden=false;btn.onclick=function(){var d=new Date(),st=d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+"T"+p2(d.getUTCHours())+p2(d.getUTCMinutes())+p2(d.getUTCSeconds())+"Z",o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//DaybyDay//Imieniny//PL","CALSCALE:GREGORIAN"];'
