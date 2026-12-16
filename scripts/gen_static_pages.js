@@ -391,6 +391,9 @@ function slugOwnerOf(slug) {
   return slugOwner[slug] || (variantsBySlug[slug] || []).slice().sort()[0];
 }
 
+// Strony z noindex (decyzja 16.12.2026) - lista slugow w imiona_noindex.json; te same slugi pomija gen_sitemap_imieniny.js.
+const NOINDEX = new Set(require('./imiona_noindex.json').slugs);
+
 function buildPage(name) {
   const ownerName = slugOwnerOf(nameSlug(name));
   if (ownerName && ownerName !== name) return null; // wariant pisowni - strone buduje wlasciciel sluga
@@ -573,7 +576,7 @@ function buildPage(name) {
   <script src="/consent.js"></script>
   <title>${mainDim ? `Imieniny ${genitive} i ${mainGen} — kiedy są? | DaybyDay` : `Imieniny ${name} — kiedy są imieniny ${genitive}? | DaybyDay`}</title>
   <meta name="description" content="${metaDesc}">
-  <link rel="canonical" href="${pageUrl}">
+  <link rel="canonical" href="${pageUrl}">${NOINDEX.has(nameSlug(name)) ? '\n  <meta name="robots" content="noindex, follow">' : ''}
   <meta property="og:title" content="Imieniny ${name} | DaybyDay">
   <meta property="og:description" content="${metaDesc}">
   <meta property="og:site_name" content="DaybyDay">

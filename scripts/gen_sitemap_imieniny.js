@@ -36,8 +36,10 @@ const miesiacSlugs = fs.existsSync(MIESIAC_DIR)
       .sort()
   : [];
 
+// strony z noindex nie naleza do sitemapy (zostaja w IMIENINY_SLUGS, bo linki do nich dzialaja)
+const NOINDEX = new Set(require('./imiona_noindex.json').slugs);
 const urls = [
-  ...slugs.map(s => `  <url><loc>https://daybyday.today/imieniny/${s}/</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>`),
+  ...slugs.filter(s => !NOINDEX.has(s)).map(s => `  <url><loc>https://daybyday.today/imieniny/${s}/</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>`),
   ...miesiacSlugs.map(s => `  <url><loc>https://daybyday.today/imieniny/miesiac/${s}/</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>`),
 ].join('\n');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
