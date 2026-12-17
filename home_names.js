@@ -350,7 +350,7 @@ const NAMES=
   [12,11,["Artur","Damazy","Daniel","Gościwit","Hieronim","Maria","Poncjan","Sabin","Stefan","Waldemar","Walenty","Walentyn","Wilburga","Wojmir"]],
   [12,12,["Adelajda","Aleksander","Amonaria","Bartosz","Dagmara","Dionizja","Edburga","Epimach","Franciszka","Gościwit","Joanna","Justyn","Konrad","Konrada","Konstancjusz","Liberata","Maksencjusz","Merkuria","Paramon","Przybysława","Spirydion","Suliwuj","Synezjusz","Łazarz"]],
   [12,13,["Antioch","Antoni","Aubert","Auksencja","Auksencjusz","Auksenty","Edburga","Eugeniusz","Jodok","Orestes","Otylia","Róża","Samboja","Walenty","Walentyn","Łucja"]],
-  [12,14,["Agnellus","Alfred","Arseniusz","Bertold","Druzus","Eutropia","Gorzysław","Heron","Izydor","Jan","Nahum","Naomi","Nikazjusz","Noemi","Pompejusz","Sławobor","Teodor","Wenancjusz","Wenanty","Wiator","Zozym"]],
+  [12,14,["Agnellus","Alfred","Arseniusz","Bertold","Druzus","Eutropia","Gorzysław","Heron","Izydor","Jan","Nahum","Nikazjusz","Noemi","Pompejusz","Sławobor","Teodor","Wenancjusz","Wenanty","Wiator","Zozym"]],
   [12,15,["Antoni","Bakchus","Cecylia","Celina","Drogosław","Drogosława","Euzebiusz","Ireneusz","Jan","Maksymin","Maksymina","Maria","Maryn","Maryniusz","Mścigniew","Mścigniewa","Saturnin","Sylwia","Teodor","Walerian","Weronika","Wiktor","Wirginia","Wolimir"]],
   [12,16,["Adelajda","Adolf","Agrykola","Albin","Albina","Alicja","Alina","Ananiasz","Dawid","Dyter","Euzebiusz","Konkordiusz","Maria","Sebastian","Walenty","Walentyn","Wolisław","Wolisława","Zdziesława","Zdzisława"]],
   [12,17,["Bega","Florian","Jan","Jolanta","Modest","Olimpia","Wiwina","Łazarz","Łukasz","Żyrosław"]],
