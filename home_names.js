@@ -39,7 +39,7 @@ const NAMES=
   [2,4,["Andrzej","Awentyn","Częstogoj","Eustachia","Eustachiusz","Eustachy","Gilbert","Izydor","Jan","Jarmila","Joanna","Józef","Mariusz","Nataniel","Weronika","Witosława","Żanna"]],
   [2,5,["Adelajda","Agata","Albwin","Awit","Awita","Dobiemir","Indracht","Izydor","Jakub","Lubodrog","Modest","Przybygniew","Rodomił","Saba","Strzeżysława"]],
   [2,6,["Amand","Amanda","Anioł","Antoni","Bogdan","Bogdana","Bohdan","Bohdana","Dorota","Gaston","Joachim","Ksenia","Leon","Leona","Paweł","Szymon","Szymona","Tytus","Zdziewit"]],
-  [2,7,["Alfons","Antoni","Egidia","Egidiusz","Eugenia","Idzi","Jakub","Jan","Mojżesz","Partenia","Parteniusz","Romeusz","Romuald","Rozalia","Ryszard","Sulimir","Sulisław","Teodor","Wilhelm"]],
+  [2,7,["Alfons","Antoni","Egidia","Egidiusz","Eugenia","Idzi","Jakub","Jan","Mojżesz","Partenia","Parteniusz","Romeusz","Romuald","Rozalia","Ryszard","Sulimir","Sulisław","Wilhelm"]],
   [2,8,["Ampelia","Ampeliusz","Gabriela","Gniewomir","Gniewosądka","Hieronim","Honorat","Irena","Izajasz","Jan","Juwencja","Juwencjusz","Józefina","Lucjusz","Mirogniew","Paweł","Piotr","Polikarp","Salomon","Sebastian","Stefan","Żaklina"]],
   [2,9,["Ansbert","Apolonia","Bernard","Cyryl","Donat","Felicjan","Gorzysław","Jakub","Marian","Mariusz","Nicefor","Pelagia","Pola","Pryma","Prymus","Reginald","Sabin","Sulisława"]],
   [2,10,["Apollo","Apollon","Elwir","Elwira","Gabriel","Haralampia","Haralampiusz","Hiacynt","Jacek","Jacenty","Michał","Scholastyka","Sotera","Tomisława","Tomił","Trojan","Wilhelm"]],
