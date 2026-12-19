@@ -1570,7 +1570,7 @@ function doSearch(val) {
       </p>
       ${peselCount > 0 ? `
       <div style="background:var(--tag-bg);border-left:3px solid var(--border);padding:.85rem 1.1rem;border-radius:0 8px 8px 0">
-        <div style="font-size:.88rem;font-weight:600;margin-bottom:.3rem">Popularność: imię ${matchedName} nosi <strong>${peselCount.toLocaleString('pl-PL')}</strong> ${(peselCount % 10 >= 2 && peselCount % 10 <= 4 && (peselCount % 100 < 12 || peselCount % 100 > 14)) ? 'osoby' : (peselCount === 1 ? 'osoba' : 'osób')} w Polsce${nameRank ? ` · <strong>${nameRank.rank}.</strong> najpopularniejsze imię ${nameRank.gender}` : ''}</div>
+        <div style="font-size:.88rem;font-weight:600;margin-bottom:.3rem">Popularność: imię ${matchedName} ${(peselCount % 10 >= 2 && peselCount % 10 <= 4 && (peselCount % 100 < 12 || peselCount % 100 > 14)) ? 'noszą' : 'nosi'} <strong>${peselCount.toLocaleString('pl-PL')}</strong> ${(peselCount % 10 >= 2 && peselCount % 10 <= 4 && (peselCount % 100 < 12 || peselCount % 100 > 14)) ? 'osoby' : (peselCount === 1 ? 'osoba' : 'osób')} w Polsce${nameRank ? ` · <strong>${nameRank.rank}.</strong> najpopularniejsze imię ${nameRank.gender}` : ''}</div>
         <div style="font-size:.75rem;color:var(--muted)">wg rejestru PESEL, stan na 20.01.2026 · źródło: dane.gov.pl</div>
       </div>` : ''}
       ${buildTrendChart(matchedName)}

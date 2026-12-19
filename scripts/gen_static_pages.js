@@ -474,7 +474,7 @@ function buildPage(name) {
   const popCount = NAME_POPULARITY[name] || 0;
   const popRank = POP_TOP.has(name) && popCount > 0 ? genderRank(name) : null;
   const popBlock = POP_TOP.has(name) && popCount > 0
-    ? `\n  <div class="name-desc-section pop-note">\n    <h2 class="name-desc-label">Ile osób nosi imię ${name}?</h2>\n    <p>Imię <strong>${name}</strong> nosi <strong>${popCount.toLocaleString('pl-PL')}</strong> ${osobyOdmiana(popCount)} w Polsce${popRank ? `, co daje <strong>${popRank.rank}. miejsce</strong> wśród imion ${popRank.gender}` : ''}.<br><span style="font-size:.8rem;color:var(--muted)">wg rejestru PESEL, stan na 20.01.2026 · źródło: dane.gov.pl</span></p>\n  </div>`
+    ? `\n  <div class="name-desc-section pop-note">\n    <h2 class="name-desc-label">Ile osób nosi imię ${name}?</h2>\n    <p>Imię <strong>${name}</strong> ${osobyOdmiana(popCount) === 'osoby' ? 'noszą' : 'nosi'} <strong>${popCount.toLocaleString('pl-PL')}</strong> ${osobyOdmiana(popCount)} w Polsce${popRank ? `, co daje <strong>${popRank.rank}. miejsce</strong> wśród imion ${popRank.gender}` : ''}.<br><span style="font-size:.8rem;color:var(--muted)">wg rejestru PESEL, stan na 20.01.2026 · źródło: dane.gov.pl</span></p>\n  </div>`
     : '';
   // Odliczanie do najbliższych imienin liczy przeglądarka z new Date() (strona jest statyczna, więc bez zamrożenia po dacie granicznej)
   const cdDates = dates.map(x => `${x.m}-${x.d}`).join(',');
