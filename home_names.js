@@ -187,7 +187,7 @@ const NAMES=
   [7,1,["Aaron","Bogusław","Domicjan","Domicjana","Ekhard","Estera","Gaweł","Halina","Julian","Karolina","Klarysa","Marcin","Marian","Namir","Oliwer","Otto","Otton","Szymon","Szymona","Teodoryk"]],
   [7,2,["Benedykta","Bernardyn","Bogodar","Bogudar","Bożdar","Bożydar","Eugenia","Eutyches","Eutychiusz","Jagoda","Juwenalis","Maria","Martynian","Niegosława","Piotr","Switun","Urban"]],
   [7,3,["Alfreda","Anatol","Heliodor","Hiacynt","Jacek","Jacenty","Józef","Kamelia","Leon","Leona","Longin","Longina","Mirosław","Miłosław","Racigniew","Radomir","Radomira","Teodot","Tomasz","Tryfon"]],
-  [7,4,["Aggeusz","Andrzej","Atanazy","Aurelian","Berta","Elżbieta","Hiacynt","Innocenty","Jacek","Jacenty","Julian","Józef","Malwin","Malwina","Odo","Otto","Ozeasz","Patrycjusz","Piotr","Teodor","Udalryk","Werner","Wielisław"]],
+  [7,4,["Aggeusz","Andrzej","Atanazy","Aurelian","Berta","Elżbieta","Hiacynt","Innocenty","Jacek","Jacenty","Julian","Józef","Malwin","Malwina","Odo","Otto","Ozeasz","Patrycjusz","Piotr","Teodor","Udalryk","Ulryk","Werner","Wielisław"]],
   [7,5,["Antoni","Atanazy","Bartłomiej","Cyryla","Eliasz","Filomena","Jakub","Karola","Karolina","Liberata","Maria","Marta","Michał","Przybywoj","Telimena","Trofima","Wilhelm","Zoe"]],
   [7,6,["Agrypina","Chociebor","Dominik","Dominika","Gotard","Ignacja","Izasław","Maria","Nazaria","Niegosław","Piotr","Teresa","Zuzanna","Łucja"]],
   [7,7,["Antoni","Antonin","Apoloniusz","Benedykt","Edelburga","Estera","German","Gościwit","Hezychiusz","Ilidia","Ilidiusz","Józef","Lucjan","Metoda","Metody","Odo","Papiasz","Peregryn","Piotr","Pompejusz","Saturnin","Sędzisław","Sędzisława","Wilibald"]],
