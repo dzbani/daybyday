@@ -170,7 +170,7 @@ const IMIENINY_TRAD={
 "6-14":["Eliza","Justyn","Ninogniew"],
 "6-15":["Jolanta","Oliwia","Witold","Bernard","Angelina","Wit","Abraham","Leonida","Witosław","Lotar","Wisława","Edburga","Dula"],
 "6-16":["Jan","Justyna","Aneta","Alina","Alena","Benon","Ludgarda","Benona","Aubert","Aureusz","Budzimir","Cyryk"],
-"6-17":["Piotr","Franciszek","Daria","Laura","Adrianna","Adolf","Marcjan","Radomił","Izaura","Waleriana","Awit","Awita","Drogomysł","Gundolf","Hipacy","Montan"],
+"6-17":["Piotr","Franciszek","Daria","Laura","Adrianna","Adolf","Marcjan","Radomił","Rajner","Izaura","Waleriana","Awit","Awita","Drogomysł","Gundolf","Hipacy","Montan"],
 "6-18":["Elżbieta","Marek","Emil","Paula","Amanda","Gerwazy","Efrem","Drohobysz","Miłobor"],
 "6-19":["Michalina","Julianna","Gerwazy","Protazy","Borzysław"],
 "6-20":["Michał","Rafał","Bożena","Franciszek","Bogna","Florentyna","Hektor","Gemma","Edburga"],
