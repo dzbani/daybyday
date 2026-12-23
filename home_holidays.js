@@ -1126,6 +1126,7 @@ const HOLIDAYS=[
 [21,12,'Światowy Dzień Snowboardu','','inne'],
 [21,12,'Światowy Dzień Pozdrawiania Brunetek','','inne'],
 [21,12,'Dzień Pamięci o Poległych na Misjach','','inne'],
+[23,12,'Dzień Zwycięstwa w Egipcie','','inne'],
 [27,12,'Dzień Keksa','','inne'],
 [27,12,'Międzynarodowy Dzień Gotowości na Epidemię','','inne'],
 [28,12,'Dzień Gry w Karty','','inne'],
