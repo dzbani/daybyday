@@ -667,8 +667,10 @@
   function render(lat, lon, locName) {
     const now=new Date();
     const age=getMoonAge(now);
-    const ilum=Math.round((1-Math.cos(age/29.53059*2*Math.PI))/2*100);
+    let ilum=Math.round((1-Math.cos(age/29.53059*2*Math.PI))/2*100);
     const phase=getPhase(age);
+    // 100% tylko w fazie „Pełnia”, 0% tylko w fazie „Nów”; poza nimi zaokrąglenie nie wychodzi poza 1–99%
+    ilum=phase.name==='Pełnia'?100:phase.name==='Nów'?0:Math.min(99,Math.max(1,ilum));
     const rs=moonRiseTransitSet(now,lat,lon);
     const next=getNext(now);
     document.getElementById('moonIcon').textContent=phase.icon;

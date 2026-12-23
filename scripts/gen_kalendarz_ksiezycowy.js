@@ -70,7 +70,9 @@ function monthData(y, m) {
     const rs = moonRiseTransitSet(new Date(y, m - 1, d), LOC.lat, LOC.lon);
     rows.push({
       d, dow: new Date(y, m - 1, d).getDay(), card, ph,
-      age: (noonUtc - lastNew.utc) / 86400000, ilum: Math.round((1 - Math.cos(e * Math.PI / 180)) / 2 * 100),
+      // 100% tylko w dniu pełni, 0% tylko w dniu nowiu; poza nimi zaokrąglenie nie wychodzi poza 1–99%
+      age: (noonUtc - lastNew.utc) / 86400000,
+      ilum: card && card.q === 2 ? 100 : card && card.q === 0 ? 0 : Math.min(99, Math.max(1, Math.round((1 - Math.cos(e * Math.PI / 180)) / 2 * 100))),
       rise: rs.rise, transit: rs.transit, set: rs.set, sign: getMoonPhaseCompact(y, m, d).sign,
     });
   }

@@ -392,7 +392,7 @@ function getMoonPhase(year,month,day){
   let tNew=JD-age;
   for(let i=0;i<8;i++){let de=moonSun(tNew).elong;if(de>180)de-=360;tNew-=de/12.19;}
   const ageSinceNew=JD-tNew;
-  const bright=Math.round((1-Math.cos(elong*rad))/2*100);
+  let bright=Math.round((1-Math.cos(elong*rad))/2*100);
 
   // Nazwa fazy — okna kardynalne (Nów/Kwadry/Pełnia) wąskie (±0,5 dnia wokół
   // dokładnego momentu astronomicznego), reszta miesiąca to fazy przejściowe
@@ -412,6 +412,9 @@ function getMoonPhase(year,month,day){
   const PH_TRANS=[['Wzrastający sierp','🌒'],['Wzrastający garb','🌔'],['Zanikający garb','🌖'],['Zanikający sierp','🌘']];
   const phPick=(qa!==qb)?PH_CARD[qb]:PH_TRANS[Math.floor(elong/90)];
   const phase=phPick[0], icon=phPick[1];
+  // Jasność: 100% tylko w dniu pełni, 0% tylko w dniu nowiu; w pozostałe dni zaokrąglenie nie schodzi poniżej 1% ani nie
+  // przekracza 99% (23.12.2026: rzeczywiście 99,4% na dzień przed pełnią, a samo zaokrąglenie elongacji dawało 100%).
+  if(qa!==qb&&qb===2)bright=100;else if(qa!==qb&&qb===0)bright=0;else bright=Math.min(99,Math.max(1,bright));
 
   // Znak zodiaku z prawdziwej długości ekliptycznej
   const MOON_SIGNS=['Baran ♈','Byk ♉','Bliźnięta ♊','Rak ♋','Lew ♌','Panna ♍','Waga ♎','Skorpion ♏','Strzelec ♐','Koziorożec ♑','Wodnik ♒','Ryby ♓'];
