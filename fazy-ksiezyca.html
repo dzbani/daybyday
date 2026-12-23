@@ -657,7 +657,7 @@
         const days = Math.ceil((t-now)/86400000);
         const label = t.getDate()+' '+PL_MON_SHORT[t.getMonth()];
         const ph = PHASE_BOUNDARY_NAMES[idx];
-        return {num:ph.icon+' '+label, sub:ph.name+' (za '+days+' dni)'};
+        return {num:ph.icon+' '+label, sub:ph.name+' (za '+days+(days===1?' dzień':' dni')+')'};
       }
       prevIdx = idx;
     }

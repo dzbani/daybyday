@@ -17,6 +17,8 @@ const SITE = 'https://daybyday.today';
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run'), BOOT = args.includes('--bootstrap');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// polska odmiana liczebnikowa: 1 → one, 2–4 (poza 12–14) → few, reszta → many
+const plPlural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
 const kb = f => { const n = fs.statSync(path.join(ROOT, f)).size / 1024; return (n < 100 ? (Math.round(n * 10) / 10).toString().replace('.', ',') : String(Math.round(n))) + ' KB'; };
 
 const YEARS = fs.readdirSync(path.join(ROOT, 'pdf')).map(f => (f.match(/^kalendarz-(\d{4})-roczny-poziomo\.pdf$/) || [])[1]).filter(Boolean).map(Number).sort();
@@ -42,7 +44,7 @@ function yearCard(y) {
   const btn = (key, label) => `<a class="dl-btn" href="pdf/kalendarz-${y}-${key}.pdf" target="_blank" rel="noopener"><span>${label}</span><small>PDF · ${kb(`pdf/kalendarz-${y}-${key}.pdf`)}</small></a>`;
   return `<article class="dl-card" id="rok-${y}">
       <h3>Kalendarz ${y}</h3>
-      <p class="dl-meta"><b>${free.length}</b> dni ustawowo wolnych od pracy, z czego ${wk} wypada w weekend (w tygodniu: ${free.length - wk}). Wielkanoc: ${e.getDate()} ${C.PL_MONTHS_GEN[e.getMonth()]}.</p>
+      <p class="dl-meta"><b>${free.length}</b> dni ustawowo wolnych od pracy, z czego ${wk} ${plPlural(wk, 'wypada', 'wypadają', 'wypada')} w weekend (w tygodniu: ${free.length - wk}). Wielkanoc: ${e.getDate()} ${C.PL_MONTHS_GEN[e.getMonth()]}.</p>
       <div class="dl-btns">
         ${btn('roczny-poziomo', 'Roczny, poziomo')}
         ${btn('roczny-pionowo', 'Roczny, pionowo')}
@@ -56,7 +58,7 @@ function icsCard(c) {
   return `<article class="dl-card">
       <h3>${esc(c.t)}</h3>
       <p class="dl-meta">${esc(c.d)}</p>
-      <p class="dl-meta dl-small">${i.n} wydarzeń · lata ${i.y0}–${i.y1} · ${kb('ics/' + c.f)}</p>
+      <p class="dl-meta dl-small">${i.n} ${plPlural(i.n, 'wydarzenie', 'wydarzenia', 'wydarzeń')} · lata ${i.y0}–${i.y1} · ${kb('ics/' + c.f)}</p>
       <div class="dl-btns">
         <a class="dl-btn" href="https://calendar.google.com/calendar/r?cid=webcal://daybyday.today/ics/${c.f}" target="_blank" rel="noopener"><span>Dodaj do Google Calendar</span><small>subskrypcja</small></a>
         <a class="dl-btn" href="webcal://daybyday.today/ics/${c.f}"><span>Subskrybuj (Apple, Outlook)</span><small>webcal://</small></a>

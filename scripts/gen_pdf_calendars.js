@@ -114,7 +114,7 @@ function yearHtml(y, orient) {
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Kalendarz ${y} do druku (${landscape ? 'poziomo' : 'pionowo'}) — daybyday.today</title><link rel="stylesheet" href="${fontsCss}"><style>${css}</style></head><body>
   <header><h1 class="serif">Kalendarz ${y}</h1><div class="site"><b>daybyday.today</b><br>dni wolne od pracy, numery tygodni (ISO)</div></header>
   <div class="grid">${months.join('')}</div>
-  <footer><h3>Dni ustawowo wolne od pracy w ${y} r. (${free.length}, z czego ${weekendFree} wypada w weekend)</h3><ul>${legend}</ul>
+  <footer><h3>Dni ustawowo wolne od pracy w ${y} r. (${free.length}, z czego ${weekendFree} ${weekendFree >= 2 && weekendFree <= 4 ? 'wypadają' : 'wypada'} w weekend)</h3><ul>${legend}</ul>
   <p>Dni wolne od pracy zaznaczono kolorem, niedziele czerwoną cyfrą, soboty szarą. T — numer tygodnia wg ISO 8601. Wigilia (24 grudnia) jest dniem wolnym od pracy od 2025 r. Kalendarz możesz bezpłatnie drukować do własnego użytku. Aktualne wersje i kalendarze ICS: daybyday.today/kalendarze-do-pobrania.html</p></footer>
   </body></html>`;
 }
