@@ -837,7 +837,7 @@ function nameSlug(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
 
 // ── Najpopularniejsze imieniny w miesiącu ─────────────────────
 (function renderPopular(){
-  const MONTH_LOC=['','Styczniu','Lutym','Marcu','Kwietniu','Maju','Czerwcu','Lipcu','Sierpniu','Wrześniu','Październiku','Listopadzie','Grudniu'];
+  const MONTH_LOC=['','styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
   const m = TODAY_M;
   document.getElementById('popularSectionTitle').textContent =
     `Najpopularniejsze imieniny w ${MONTH_LOC[m]}`;
@@ -1528,18 +1528,27 @@ function doSearch(val) {
 
   // Days until next nameday
   const allDates = found.map(e => ({m: e.m, d: e.d}));
-  let minDays = Infinity, nearestDate = null;
+  let minDays = Infinity, nearestDate = null, nearestCand = null;
   const now = new Date(); now.setHours(0,0,0,0);
   allDates.forEach(({m: em, d: ed}) => {
     let cand = new Date(now.getFullYear(), em-1, ed);
     if (cand < now) cand = new Date(now.getFullYear()+1, em-1, ed);
     const diff = Math.round((cand - now) / 86400000);
-    if (diff < minDays) { minDays = diff; nearestDate = {m: em, d: ed}; }
+    if (diff < minDays) { minDays = diff; nearestDate = {m: em, d: ed}; nearestCand = cand; }
   });
-  const months = Math.floor(minDays / 30), remDays = minDays % 30;
-  const daysLabel = minDays === 0 ? 'Dziś są imieniny!' :
-    `Do najbliższych imienin zostało <strong>${minDays}</strong> ${minDays === 1 ? 'dzień' : 'dni'}` +
-    (months > 0 ? ` (${months} mies. i ${remDays} ${remDays === 1 ? 'dzień' : 'dni'})` : '');
+  // „co stanowi X mies. i Y dni” — miesiące KALENDARZOWE (np. 23.12 → 23.01 to dokładnie 1 mies.),
+  // a nie 30-dniowe: pełne miesiące od dziś, reszta to dni do daty imienin
+  const addMonths = (d, n) => { const t = new Date(d.getFullYear(), d.getMonth() + n, 1); t.setDate(Math.min(d.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return t; };
+  let months = 0, remDays = minDays;
+  if (nearestCand) {
+    months = (nearestCand.getFullYear() - now.getFullYear()) * 12 + (nearestCand.getMonth() - now.getMonth());
+    if (addMonths(now, months) > nearestCand) months--;
+    remDays = Math.round((nearestCand - addMonths(now, months)) / 86400000);
+  }
+  const monthsWord = months === 1 ? 'miesiąc' : (months >= 2 && months <= 4 ? 'miesiące' : 'miesięcy');
+  const monthsLabel = months <= 0 ? ''
+    : remDays === 0 ? `, co stanowi dokładnie ${months} ${monthsWord}`
+    : `, co stanowi ${months} mies. i ${remDays} ${remDays === 1 ? 'dzień' : 'dni'}`;
 
   // dopełniacz tylko gdy go znamy - inaczej zdanie bez imienia (nigdy „imieniny Łucja”)
   const gen = (typeof NAME_GENITIVE !== 'undefined' && NAME_GENITIVE[matchedName]) || '';
@@ -1564,7 +1573,7 @@ function doSearch(val) {
     <div style="padding:.25rem 0">
       <div class="result-name" style="margin-bottom:1.25rem">${matchedName}</div>
       <p style="font-size:.9rem;line-height:1.7;margin-bottom:.75rem">
-        ${minDays === 0 ? (gen ? `Dziś są imieniny <strong>${gen}</strong>!` : `Dziś imieniny obchodzi <strong>${matchedName}</strong>!`) : `Do najbliższych imienin${gen ? ` <strong>${gen}</strong>` : ''} zostało <strong>${minDays}</strong> ${minDays===1?'dzień':'dni'}${months>0?`, co stanowi ${months} mies. i ${remDays} ${remDays===1?'dzień':'dni'}`:''}.`}
+        ${minDays === 0 ? (gen ? `Dziś są imieniny <strong>${gen}</strong>!` : `Dziś imieniny obchodzi <strong>${matchedName}</strong>!`) : `Do najbliższych imienin${gen ? ` <strong>${gen}</strong>` : ''} zostało <strong>${minDays}</strong> ${minDays===1?'dzień':'dni'}${monthsLabel}.`}
       </p>
       <p style="font-size:.9rem;line-height:1.7;margin-bottom:.75rem">
         Daty imienin${gen ? ` ${gen}` : ''}: ${datesList}.
