@@ -1,4 +1,4 @@
-﻿const CACHE = 'daybyday-v754';
+﻿const CACHE = 'daybyday-v755';
 
 const PRECACHE = [
   'fonts.css',
