@@ -48,5 +48,5 @@ module.exports = {
   Celina: 'Celinka', Bolesław: 'Bolek', Kalina: 'Kalinka',
   Edmund: 'Mundek',
   Elwira: 'Elwirka', Mieczysława: 'Miecia', Luiza: 'Luizka',
-  Liwia: 'Liwka', Alfred: 'Fredek', Teodor: 'Teoś',
+  Alfred: 'Fredek', Teodor: 'Teoś',
 };
