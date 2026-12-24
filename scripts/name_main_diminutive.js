@@ -45,7 +45,7 @@ module.exports = {
   Rozalia: 'Rozalka', Bernadeta: 'Bernadetka',
   Leokadia: 'Leosia', Aldona: 'Aldonka', Olaf: 'Olafek', Wacław: 'Wacek',
   Bronisław: 'Bronek', Remigiusz: 'Remik', Kajetan: 'Kajtek', Bronisława: 'Bronia',
-  Daniela: 'Danielka', Celina: 'Celinka', Bolesław: 'Bolek', Kalina: 'Kalinka',
+  Celina: 'Celinka', Bolesław: 'Bolek', Kalina: 'Kalinka',
   Edmund: 'Mundek',
   Elwira: 'Elwirka', Mieczysława: 'Miecia', Luiza: 'Luizka',
   Liwia: 'Liwka', Alfred: 'Fredek', Teodor: 'Teoś',
