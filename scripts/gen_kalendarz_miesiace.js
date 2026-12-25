@@ -127,12 +127,12 @@ function openSundaysFor(year) {
   const map = {};
   const put = (m, d, t) => { map[`${m}-${d}`] = t; };
   const lastSunday = m => { let d = new Date(year, m, 0).getDate(); while (new Date(year, m - 1, d).getDay() !== 0) d--; return d; };
-  put(1, lastSunday(1), 'Niedziela handlowa — przed końcem miesiąca');
+  put(1, lastSunday(1), 'Niedziela handlowa — ostatnia niedziela stycznia');
   const e = easterDateKal(year), palm = new Date(year, e.getMonth(), e.getDate() - 7);
   put(palm.getMonth() + 1, palm.getDate(), 'Niedziela Palmowa — handlowa przed Wielkanocą');
   put(4, lastSunday(4), 'Niedziela handlowa — ostatnia niedziela kwietnia');
   put(6, lastSunday(6), 'Niedziela handlowa — ostatnia niedziela czerwca');
-  put(8, lastSunday(8), 'Niedziela handlowa — przed szkołą');
+  put(8, lastSunday(8), 'Niedziela handlowa — ostatnia niedziela sierpnia');
   const c = new Date(year, 11, 23); let n = 0;
   while (n < 3) { if (c.getDay() === 0) { put(12, c.getDate(), 'Niedziela handlowa — przedświąteczna'); n++; } c.setDate(c.getDate() - 1); }
   return (SHOP_CACHE[year] = map);
