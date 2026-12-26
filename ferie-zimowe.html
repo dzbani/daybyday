@@ -479,9 +479,9 @@
 
   // ── Auto-odświeżenie po zmianie daty (karta zostawiona otwarta na noc) ────────
   (function(){
-    var loadedDayISO = new Date().toISOString().slice(0,10);
+    var loadedDayISO = new Date().toDateString();
     function checkDate(){
-      if (new Date().toISOString().slice(0,10) !== loadedDayISO) location.reload();
+      if (new Date().toDateString() !== loadedDayISO) location.reload();
     }
     setInterval(checkDate,60000);
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkDate(); });

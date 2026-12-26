@@ -204,7 +204,7 @@
 <div class="page">
   <div class="page-label">Astronomia</div>
   <h1 class="page-title">Fazy Księżyca</h1>
-  <p class="page-sub">Kalendarz faz księżyca na lata 2026–2032 — pełnie, nowia i kwadry dla Polski. Czasy podano w czasie polskim (CET/CEST).</p>
+  <p class="page-sub">Kalendarz faz księżyca na lata 2026–2032 — pełnie, nowie i kwadry dla Polski. Czasy podano w czasie polskim (CET/CEST).</p>
   <p class="page-sub" style="margin-top:-1.2rem">Księżyc dzień po dniu (oświetlenie, wschody i zachody): <a href="/kalendarz-ksiezycowy/" style="color:var(--text)">kalendarz księżycowy 2026–2032</a>.</p>
 
   <div class="moon-visual">
@@ -654,10 +654,11 @@
       const t = new Date(now.getTime()+h*3600000);
       const idx = phaseQuarterIdx(getMoonAgePerpetual(t));
       if (idx !== prevIdx) {
-        const days = Math.ceil((t-now)/86400000);
+        // różnica dni kalendarzowych, nie liczba rozpoczętych dób — faza dziś to „dziś”, nie „za 1 dzień”
+        const days = Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate()) - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
         const label = t.getDate()+' '+PL_MON_SHORT[t.getMonth()];
         const ph = PHASE_BOUNDARY_NAMES[idx];
-        return {num:ph.icon+' '+label, sub:ph.name+' (za '+days+(days===1?' dzień':' dni')+')'};
+        return {num:ph.icon+' '+label, sub:ph.name+' ('+(days===0?'dziś':days===1?'jutro':'za '+days+' dni')+')'};
       }
       prevIdx = idx;
     }
@@ -717,9 +718,9 @@
 
 // ── Auto-odświeżenie po zmianie daty (karta zostawiona otwarta na noc) ────────
 (function(){
-  const loadedDayISO = new Date().toISOString().slice(0,10);
+  const loadedDayISO = new Date().toDateString();
   function checkDate(){
-    if (new Date().toISOString().slice(0,10) !== loadedDayISO) location.reload();
+    if (new Date().toDateString() !== loadedDayISO) location.reload();
   }
   setInterval(checkDate,60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkDate(); });

@@ -6,18 +6,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kalendarz 2025–2032 — miesięczny i roczny | DaybyDay</title>
-  <meta name="description" content="Kalendarz na lata 2025–2032 z numerami tygodni, świętami i dniami wolnymi. Widok miesięczny i roczny — pobierz lub wydrukuj.">
+  <meta name="description" content="Kalendarz na lata 2025–2032 ze świętami i dniami wolnymi. Widok miesięczny i roczny — przeglądaj i drukuj.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://daybyday.today/kalendarz.html">
   <meta property="og:title" content="Kalendarz 2025–2032 — miesięczny i roczny">
   <meta property="og:site_name" content="DaybyDay">
-  <meta property="og:description" content="Kalendarz 2025–2032 z numerami tygodni, świętami i dniami wolnymi. Widok miesięczny i roczny.">
+  <meta property="og:description" content="Kalendarz 2025–2032 ze świętami i dniami wolnymi. Widok miesięczny i roczny.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://daybyday.today/og-image-v5.png">
   <meta property="og:url" content="https://daybyday.today/kalendarz.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kalendarz 2025–2032","description":"Kalendarz na lata 2025–2032 z numerami tygodni, świętami i dniami wolnymi. Widok miesięczny i roczny — pobierz lub wydrukuj.","url":"https://daybyday.today/kalendarz.html","inLanguage":"pl","isPartOf":{"@type":"WebSite","name":"DaybyDay","url":"https://daybyday.today/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kalendarz 2025–2032","description":"Kalendarz na lata 2025–2032 ze świętami i dniami wolnymi. Widok miesięczny i roczny — przeglądaj i drukuj.","url":"https://daybyday.today/kalendarz.html","inLanguage":"pl","isPartOf":{"@type":"WebSite","name":"DaybyDay","url":"https://daybyday.today/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DaybyDay","item":"https://daybyday.today/"},{"@type":"ListItem","position":2,"name":"Kalendarz","item":"https://daybyday.today/kalendarz.html"}]}</script>
 
 
@@ -414,7 +414,7 @@
   function sunTimesFor(year, month, day) {
     const c = calcSunCore(year, month, day, LOC.lat, LOC.lon);
     if (!c) return { rise: '—', set: '—', len: '—' };
-    const lh = Math.floor(c.lenH), lm = Math.round((c.lenH - lh) * 60);
+    const mins = Math.round(c.lenH * 60), lh = Math.floor(mins / 60), lm = mins % 60;
     return { rise: fmtSunTime(year, month, day, c.riseUTC), set: fmtSunTime(year, month, day, c.setUTC), len: `${lh}h ${lm}m` };
   }
 
@@ -571,7 +571,7 @@
       title.textContent = MONTH_NAMES[m];
       const toggleBtn = document.createElement('button');
       toggleBtn.className = 'table-toggle no-print' + (tableModeMonths.has(m) ? ' active' : '');
-      toggleBtn.textContent = tableModeMonths.has(m) ? '📅 Siatka' : '📊 Tabela (wschód/zachód, księżyc)';
+      toggleBtn.textContent = tableModeMonths.has(m) ? '📅 Siatka' : '📊 Tabela (Słońce dla Poznania, Księżyc)';
       toggleBtn.title = 'Pokaż wschód/zachód słońca, fazę księżyca i znak zodiaku dla każdego dnia miesiąca';
       toggleBtn.addEventListener('click', () => {
         if (tableModeMonths.has(m)) tableModeMonths.delete(m); else tableModeMonths.add(m);

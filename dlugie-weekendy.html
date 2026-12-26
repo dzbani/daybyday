@@ -554,7 +554,7 @@
   // ten sam wzorzec "zamrożenia roku" co naprawiony wcześniej w kalendarz.html.
   (function initYear(){
     const y = new Date().getFullYear();
-    if (y >= DW_LAST) showDwYear(DW_LAST);
+    showDwYear(Math.min(Math.max(y, DW_YEARS[0]), DW_LAST));
   })();
 
   (function updateRowStates() {

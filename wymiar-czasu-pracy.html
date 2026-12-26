@@ -321,7 +321,7 @@
     // Domyślnie pokazana zakładka roku ma podążać za rzeczywistym rokiem —
     // ten sam wzorzec "zamrożenia roku" co naprawiony wcześniej w kalendarz.html.
     // >= zamiast === , żeby nie zamarło ponownie po ostatnim roku w tabeli (pokazuje najnowszy dostępny rok).
-    if (y >= WCT_LAST) showWctYear(WCT_LAST);
+    showWctYear(Math.min(Math.max(y, WCT_YEARS[0]), WCT_LAST));
     if (WCT_YEARS.indexOf(y) === -1) return;
     var row = document.querySelector('#wctTable-'+y+' tbody tr[data-month="'+m+'"]');
     if (row) row.classList.add('wct-current');
