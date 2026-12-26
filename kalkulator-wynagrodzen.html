@@ -241,7 +241,7 @@
         </label>
         <label class="checkbox-row" data-for="zlecenie">
           <input type="checkbox" id="zbieg">
-          <span class="checkbox-label">Mam już etat (co najmniej za minimalną) lub inny tytuł do ubezpieczeń — ze zlecenia tylko zdrowotna</span>
+          <span class="checkbox-label">Mam już etat co najmniej za minimalną (lub inne zlecenie ze składkami od co najmniej tej kwoty) — ze zlecenia tylko zdrowotna</span>
         </label>
         <label class="checkbox-row" data-for="zlecenie">
           <input type="checkbox" id="chorobowe">
@@ -255,7 +255,7 @@
           <input type="checkbox" id="autorskie">
           <span class="checkbox-label">Przeniesienie praw autorskich (koszty uzyskania 50% zamiast 20%)</span>
         </label>
-        <label class="checkbox-row">
+        <label class="checkbox-row" data-for="etat zlecenie">
           <input type="checkbox" id="pit0">
           <span class="checkbox-label">Ulga PIT-0 (poniżej 26 lat / rodzic 4+ dzieci / senior)</span>
         </label>
@@ -311,20 +311,18 @@
 
   function pln(v) { return v.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł'; }
 
+  function minus(v) { return (v ? '−' : '') + pln(v); } // bez "−0,00 zł"
+
   // Próg II skali podatkowej i limit 30-krotności - stawki 2027 (zaktualizowane WebSearch 22.09.2026).
   // Zaliczka PIT i składki emerytalno-rentowe liczone są w Polsce NARASTAJĄCO w ciągu roku (kumulatywny
   // dochód/podstawa), nie od pojedynczej wypłaty w oderwaniu od reszty roku - poprzednia wersja compute()
   // liczyła KAŻDY miesiąc identycznie, zawsze stawką 12% bez II progu i bez limitu ZUS, co przy wysokich
   // pensjach (>~10 000 zł brutto/mies., roczna podstawa >120 000 zł) dawało zawyżone "netto" o ponad
   // 1000 zł/mies. - znalezione i naprawione 16.09.2026.
+  const LIMIT_PIT0 = 85528; // roczny limit przychodu zwolnionego ulgami PIT-0
   const PROG_II_PIT = 120000; // roczny próg II stawki PIT (bez zmian od Polskiego Ładu 2022, potwierdzone też na 2027)
-  // LIMIT_30KROTNOSC na 2027 r.: 30 x 10 033 zł (prognozowane przeciętne wynagrodzenie miesięczne w gospodarce
-  // narodowej z projektu ustawy budżetowej na 2027 r., przyjętego przez Radę Ministrów we wrześniu 2026 r.,
-  // podniesionego z wcześniejszej prognozy 9971 zł z czerwca 2026 r.). UWAGA: ustawa budżetowa na 2027 r. nie
-  // była jeszcze ostatecznie uchwalona przez Sejm w chwili tej aktualizacji (22.09.2026) - ostateczna, wiążąca
-  // kwota limitu jest zwykle ogłaszana obwieszczeniem MRPiPS w Monitorze Polskim pod koniec roku poprzedzającego;
-  // do zweryfikowania i ew. korekty, gdy ustawa zostanie ostatecznie uchwalona/opublikowana.
-  const LIMIT_30KROTNOSC = 300990; // roczny limit podstawy składek emerytalno-rentowych na 2027 r. (30 x 10033 zł, wg projektu budżetu)
+  // LIMIT_30KROTNOSC na 2027 r.: 300 990 zł (30 x 10 033 zł) - obwieszczenie MRPiPS z 3.11.2026, M.P. 2026 poz. 1098.
+  const LIMIT_30KROTNOSC = 300990; // roczny limit podstawy składek emerytalno-rentowych na 2027 r.
   function annualTaxOnBase(base) {
     return base <= PROG_II_PIT ? base * 0.12 : PROG_II_PIT * 0.12 + (base - PROG_II_PIT) * 0.32;
   }
@@ -345,16 +343,21 @@
     const brutto = o.brutto;
     const type = o.type || 'etat';
 
+    // Umowa do 200 zł z osobą niebędącą pracownikiem płatnika (art. 30 ust. 1 pkt 5a i ust. 3 ustawy o PIT):
+    // zryczałtowany PIT 12% przychodu, bez kosztów uzyskania i bez kwoty zmniejszającej.
+    const ryczalt = type !== 'etat' && brutto <= 200;
+
     // Umowa o dzieło: bez składek ZUS i zdrowotnej (dzieło z osobą, która nie jest pracownikiem zleceniodawcy);
     // koszty uzyskania 20% (50% przy przeniesieniu praw autorskich), podatek 12% od podstawy w pełnych złotych,
     // BEZ kwoty zmniejszającej. Koszt zleceniodawcy = kwota brutto. Rozliczenie jednorazowe - bez narastania.
     if (type === 'dzielo') {
-      const koszty = r2(brutto * (o.autorskie ? 0.5 : 0.2));
+      // 50% kosztów: najwyżej 120 000 zł rocznie (art. 22 ust. 9a). Ulga PIT-0 nie obejmuje umowy o dzieło.
+      const koszty = ryczalt ? 0 : o.autorskie ? Math.min(r2(brutto * 0.5), 120000) : r2(brutto * 0.2);
       const podstawa = Math.max(0, Math.round(brutto - koszty));
-      const pit = o.pit0 ? 0 : Math.round(podstawa * 0.12);
+      const pit = Math.round(podstawa * 0.12);
       return {
         result: { brutto, netto: r2(brutto - pit), zusTotal: 0, zdrowotna: 0, pit, ppkWorker: 0, ppkEmployer: 0,
-          kosztPracodawcy: brutto, emerytalne: 0, rentowe: 0, chorobowe: 0, koszty },
+          kosztPracodawcy: brutto, emerytalne: 0, rentowe: 0, chorobowe: 0, koszty, ryczalt },
         cumBruttoZus, cumPodstawaPIT,
       };
     }
@@ -384,15 +387,29 @@
     const ppkEmployer = ppk ? r2(brutto * 0.015) : 0;
 
     // Podstawa zdrowotnej: brutto pomniejszone o składki społeczne
-    const zdrowotna = student ? 0 : r2((brutto - zusTotal) * 0.09);
+    let zdrowotna = student ? 0 : r2((brutto - zusTotal) * 0.09);
+    // Art. 83 ust. 1-2b ustawy zdrowotnej: składka nie może być wyższa niż zaliczka PIT liczona według zasad
+    // z 31.12.2021 (17%, kwota zmniejszająca 43,76 zł) - dotyczy bardzo niskich pensji na etacie (ok. 1250 zł i mniej).
+    // Przy zleceniu (bez kwoty zmniejszającej w 2021 r.) ta zaliczka jest zawsze wyższa od składki.
+    if (type === 'etat') {
+      const podstawa2021 = Math.max(0, Math.round(brutto + ppkEmployer - zusTotal - (o.commute ? 300 : 250)));
+      zdrowotna = Math.min(zdrowotna, Math.max(0, r2(podstawa2021 * 0.17 - 43.76)));
+    }
 
     // Koszty uzyskania: etat - ryczałt miesięczny 250/300 zł; zlecenie - 20% przychodu pomniejszonego
     // o składki społeczne (sprawdzone na przykładach z kalkulatorów: 5000 zł, pełny ZUS z chorobową
     // i bez PIT-2 -> 3512,19 zł netto).
-    const kosztUzysk = type === 'zlecenie' ? r2((brutto - zusTotal) * 0.2) : (o.commute ? 300 : 250);
+    // Ulga PIT-0 zwalnia przychód tylko do LIMIT_PIT0 rocznie. Od nadwyżki liczy się podatek, a odlicza się
+    // tylko składki i koszty przypadające na opodatkowaną część przychodu.
+    const przychod = brutto + ppkEmployer;
+    const przychodWczesniej = cumBruttoZus / brutto * przychod;
+    const zwolnione = o.pit0 ? Math.max(0, Math.min(przychod, LIMIT_PIT0 - przychodWczesniej)) : 0;
+    const opodatkowane = r2(przychod - zwolnione);
+    const zusOdliczany = r2(zusTotal * opodatkowane / przychod);
+    const kosztUzysk = type === 'zlecenie' ? r2((opodatkowane - zusOdliczany) * 0.2) : Math.min(o.commute ? 300 : 250, Math.max(0, r2(opodatkowane - zusOdliczany)));
 
     // Podstawa PIT tego miesiąca (pełne złote) i narastająco
-    const podstawaPITmc = Math.max(0, Math.round(brutto + ppkEmployer - zusTotal - kosztUzysk));
+    const podstawaPITmc = Math.max(0, Math.round(opodatkowane - zusOdliczany - kosztUzysk));
     const cumPodstawaPITAfter = cumPodstawaPIT + podstawaPITmc;
     // Miesięczna kwota zmniejszająca podatek (3600/12): etat - z PIT-2; zlecenie - tylko po złożeniu PIT-2.
     const kwotaWolna = type === 'etat' || o.pit2 ? 300 : 0;
@@ -400,27 +417,31 @@
     // Zaliczka PIT tego miesiąca = różnica podatku narastająco (uwzględnia przejście przez próg II
     // w trakcie miesiąca, gdy część podstawy jest jeszcze w I progu a część już w II) minus kwota wolna,
     // zaokrąglona do pełnych złotych.
-    let pit = 0;
-    if (!o.pit0) {
-      pit = Math.max(0, Math.round(annualTaxOnBase(cumPodstawaPITAfter) - annualTaxOnBase(cumPodstawaPIT) - kwotaWolna));
-    }
+    // Od zlecenia płatnik pobiera zawsze 12% (art. 41 ust. 1), także po przekroczeniu 120 000 zł -
+    // stawkę 32% stosuje tylko na wniosek podatnika (art. 41a); nadwyżkę rozlicza zeznanie roczne.
+    let pit;
+    if (ryczalt) pit = Math.round(opodatkowane * 0.12);
+    else if (type === 'zlecenie') pit = Math.max(0, Math.round(podstawaPITmc * 0.12 - kwotaWolna));
+    else pit = Math.max(0, Math.round(annualTaxOnBase(cumPodstawaPITAfter) - annualTaxOnBase(cumPodstawaPIT) - kwotaWolna));
 
     const netto = r2(brutto - zusTotal - zdrowotna - pit - ppkWorker);
     // Koszt pracodawcy/zleceniodawcy = brutto + emerytalna 9,76% + rentowa 6,5% (do limitu 30-krotności) +
     // wypadkowa 1,67% (stawka domyślna) + Fundusz Pracy 2,45% + FGŚP 0,10% (bez limitu) + PPK 1,5%. Razem
-    // ~20,48% brutto (+PPK). Na zleceniu FP i FGŚP tylko od kwoty >= minimalnego wynagrodzenia; uczeń/student
+    // ~20,48% brutto (+PPK). FP tylko od kwoty >= minimalnego wynagrodzenia (etat i zlecenie); uczeń/student
     // do 26 lat na zleceniu: zleceniodawca nie płaci żadnych składek (koszt = brutto).
     let kosztPracodawcy;
     if (bezSpolecznych) {
       kosztPracodawcy = brutto;
     } else {
-      const fp = (type === 'etat' || brutto >= MIN_WAGE) ? r2(brutto * 0.0245) + r2(brutto * 0.001) : 0;
-      kosztPracodawcy = r2(brutto + emerytalne + r2(bruttoDoSkladekEmRent * 0.065) + r2(brutto * 0.0167) + fp + ppkEmployer);
+      // Fundusz Pracy (z Funduszem Solidarnościowym) tylko od pensji >= minimalnej; FGŚP bez progu.
+      const fp = brutto >= MIN_WAGE ? r2(brutto * 0.0245) : 0;
+      const fgsp = r2(brutto * 0.001);
+      kosztPracodawcy = r2(brutto + emerytalne + r2(bruttoDoSkladekEmRent * 0.065) + r2(brutto * 0.0167) + fp + fgsp + ppkEmployer);
     }
 
     return {
       result: { brutto, netto, zusTotal, zdrowotna, pit, ppkWorker, ppkEmployer, kosztPracodawcy,
-        emerytalne, rentowe, chorobowe, koszty: kosztUzysk },
+        emerytalne, rentowe, chorobowe, koszty: kosztUzysk, ryczalt },
       cumBruttoZus: cumBruttoZusAfter, cumPodstawaPIT: cumPodstawaPITAfter,
     };
   }
@@ -436,6 +457,17 @@
       cumPodstawaPIT = m.cumPodstawaPIT;
     }
     return months;
+  }
+
+  // Roczna podstawa PIT (do informacji o przekroczeniu progu na zleceniu).
+  function yearTaxBase(o) {
+    let cumBrutto = 0, cumPodstawa = 0;
+    for (let i = 0; i < 12; i++) {
+      const m = computeMonth(o, cumBrutto, cumPodstawa);
+      cumBrutto = m.cumBruttoZus;
+      cumPodstawa = m.cumPodstawaPIT;
+    }
+    return cumPodstawa;
   }
 
   // Wynik "typowego miesiąca" (kalkulator główny, tabela popularnych kwot) = styczeń świeżego roku -
@@ -484,23 +516,27 @@
 
   function renderResult(r, o) {
     const type = o.type;
-    const pct = v => ((v/r.brutto)*100).toFixed(1)+'%';
+    const pct = v => ((v/r.brutto)*100).toFixed(1)+'%'; // kropka dziesiętna dla CSS
+    const pctText = v => pct(v).replace('.', ',');
     const zusLabel = type === 'zlecenie' ? 'Składki ZUS (zleceniobiorca)' : 'ZUS pracownika';
     const costLabel = type === 'etat' ? 'Koszt pracodawcy' : 'Koszt zleceniodawcy';
     const notes = [];
-    if (type === 'zlecenie') notes.push(o.zbieg && !o.student ? 'Zbieg tytułów: przy etacie co najmniej za minimalne wynagrodzenie (lub działalności ze składkami) ze zlecenia płaci się tylko składkę zdrowotną, a koszty uzyskania to 20% pełnego przychodu. Składka chorobowa i składki społeczne zleceniodawcy nie występują.' : 'Zlecenie: koszty uzyskania 20% przychodu pomniejszonego o składki społeczne; kalkulator zakłada, że zlecenie jest jedynym tytułem do ubezpieczeń. Masz etat co najmniej za minimalne wynagrodzenie? Zaznacz odpowiednią opcję.');
-    if (type === 'dzielo') notes.push('Dzieło: bez składek ZUS i zdrowotnej, zaliczka PIT 12% od przychodu pomniejszonego o koszty, bez kwoty zmniejszającej. Dzieło zawarte z własnym pracodawcą lub wykonywane w jego ramach jest oskładkowane jak umowa o pracę/zlecenie — kalkulator tego nie obejmuje.');
-    if (o.pit0 && r.brutto*12 > 85528) notes.push('Uwaga: limit ulgi PIT-0 to 85 528 zł przychodu rocznie. Przy takiej pensji wyczerpie się po ok. ' + Math.floor(85528/r.brutto) + ' mies. — kolejne miesiące będą już opodatkowane, a kalkulator tego nie uwzględnia (pokazuje kwotę bez podatku).');
+    if (r.ryczalt) notes.push('Umowa do 200 zł z osobą niebędącą pracownikiem zleceniodawcy: zryczałtowany podatek 12% od przychodu, bez kosztów uzyskania i kwoty zmniejszającej.');
+    if (type === 'zlecenie' && !r.ryczalt && yearTaxBase(o) > PROG_II_PIT) notes.push('Od zlecenia zaliczka wynosi 12% także po przekroczeniu 120 000 zł dochodu (32% tylko na Twój wniosek), więc nadwyżkę podatku dopłacisz w zeznaniu rocznym.');
+    if (type === 'zlecenie' && !r.ryczalt) notes.push(o.zbieg && !o.student ? 'Zbieg tytułów: przy etacie co najmniej za minimalne wynagrodzenie (lub innym zleceniu ze składkami od co najmniej tej kwoty) ze zlecenia płaci się tylko składkę zdrowotną, a koszty uzyskania to 20% pełnego przychodu. Składka chorobowa i składki społeczne zleceniodawcy nie występują.' : 'Zlecenie: koszty uzyskania 20% przychodu pomniejszonego o składki społeczne; kalkulator zakłada, że zlecenie jest jedynym tytułem do ubezpieczeń. Masz etat co najmniej za minimalne wynagrodzenie? Zaznacz odpowiednią opcję.');
+    if (type === 'dzielo') notes.push((r.ryczalt ? '' : 'Dzieło: bez składek ZUS i zdrowotnej, zaliczka PIT 12% od przychodu pomniejszonego o koszty, bez kwoty zmniejszającej. ') + 'Ulga PIT-0 nie obejmuje umów o dzieło. Dzieło zawarte z własnym pracodawcą lub wykonywane w jego ramach jest oskładkowane jak umowa o pracę/zlecenie — kalkulator tego nie obejmuje.');
+    const przychodMc = r.brutto + r.ppkEmployer;
+    if (o.pit0 && type !== 'dzielo' && przychodMc * 12 > LIMIT_PIT0) notes.push('Limit ulgi PIT-0 to 85 528 zł przychodu rocznie. Przy tej pensji kończy się w miesiącu: ' + MONTHS_NOM[Math.floor(LIMIT_PIT0 / przychodMc)].toLowerCase() + '. Od nadwyżki liczony jest podatek (patrz tabela „Twoje netto w ciągu roku”). Kalkulator zakłada, że nie masz innych przychodów objętych tą ulgą.');
     document.getElementById('resultCard').innerHTML = `
       <div class="result-netto">${pln(r.netto)}</div>
       <div class="result-netto-label">netto ${type === 'etat' ? 'miesięcznie' : 'do wypłaty'}</div>
       <div class="breakdown">
         <div class="breakdown-row"><span class="breakdown-label">Wynagrodzenie brutto</span><span class="breakdown-val">${pln(r.brutto)}</span></div>
         <div class="breakdown-divider"></div>
-        ${type !== 'dzielo' ? `<div class="breakdown-row"><span class="breakdown-label">${zusLabel}</span><span class="breakdown-val neg">−${pln(r.zusTotal)}</span></div>
-        <div class="breakdown-row"><span class="breakdown-label">Składka zdrowotna</span><span class="breakdown-val neg">−${pln(r.zdrowotna)}</span></div>` : ''}
-        <div class="breakdown-row"><span class="breakdown-label">Zaliczka PIT${o.pit0?' (ulga PIT-0)':''}</span><span class="breakdown-val neg">−${pln(r.pit)}</span></div>
-        ${r.ppkWorker ? `<div class="breakdown-row"><span class="breakdown-label">PPK (wpłata pracownika)</span><span class="breakdown-val neg">−${pln(r.ppkWorker)}</span></div>` : ''}
+        ${type !== 'dzielo' ? `<div class="breakdown-row"><span class="breakdown-label">${zusLabel}</span><span class="breakdown-val neg">${minus(r.zusTotal)}</span></div>
+        <div class="breakdown-row"><span class="breakdown-label">Składka zdrowotna</span><span class="breakdown-val neg">${minus(r.zdrowotna)}</span></div>` : ''}
+        <div class="breakdown-row"><span class="breakdown-label">${r.ryczalt ? 'Podatek zryczałtowany 12%' : 'Zaliczka PIT'}${o.pit0 && type !== 'dzielo' ? ' (ulga PIT-0)' : ''}</span><span class="breakdown-val neg">${minus(r.pit)}</span></div>
+        ${r.ppkWorker ? `<div class="breakdown-row"><span class="breakdown-label">PPK (wpłata pracownika)</span><span class="breakdown-val neg">${minus(r.ppkWorker)}</span></div>` : ''}
         <div class="breakdown-divider"></div>
         <div class="breakdown-row"><span class="breakdown-label" style="font-weight:600">Do wypłaty</span><span class="breakdown-val pos">${pln(r.netto)}</span></div>
         <div class="breakdown-divider"></div>
@@ -513,12 +549,14 @@
           <div class="bar-seg" style="width:${pct(r.zusTotal)};background:#888580"></div>
           <div class="bar-seg" style="width:${pct(r.zdrowotna)};background:#B8B4AE"></div>
           <div class="bar-seg" style="width:${pct(r.pit)};background:#8B3A1A"></div>
+          ${r.ppkWorker ? `<div class="bar-seg" style="width:${pct(r.ppkWorker)};background:#B8860B"></div>` : ''}
         </div>
         <div class="bar-legend">
-          <div class="bar-legend-item"><div class="bar-dot" style="background:#3A6B3F"></div>Netto ${pct(r.netto)}</div>
-          <div class="bar-legend-item"><div class="bar-dot" style="background:#888580"></div>ZUS ${pct(r.zusTotal)}</div>
-          <div class="bar-legend-item"><div class="bar-dot" style="background:#B8B4AE"></div>Zdrowie ${pct(r.zdrowotna)}</div>
-          <div class="bar-legend-item"><div class="bar-dot" style="background:#8B3A1A"></div>PIT ${pct(r.pit)}</div>
+          <div class="bar-legend-item"><div class="bar-dot" style="background:#3A6B3F"></div>Netto ${pctText(r.netto)}</div>
+          <div class="bar-legend-item"><div class="bar-dot" style="background:#888580"></div>ZUS ${pctText(r.zusTotal)}</div>
+          <div class="bar-legend-item"><div class="bar-dot" style="background:#B8B4AE"></div>Zdrowotna ${pctText(r.zdrowotna)}</div>
+          <div class="bar-legend-item"><div class="bar-dot" style="background:#8B3A1A"></div>PIT ${pctText(r.pit)}</div>
+          ${r.ppkWorker ? `<div class="bar-legend-item"><div class="bar-dot" style="background:#B8860B"></div>PPK ${pctText(r.ppkWorker)}</div>` : ''}
         </div>
       </div>
       ${notes.map(n => `<p class="form-hint" style="margin-top:14px">${n}</p>`).join('')}

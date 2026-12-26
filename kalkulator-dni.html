@@ -6,12 +6,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kalkulator Dni — ile dni między datami? | DaybyDay</title>
-  <meta name="description" content="Oblicz ile dni, tygodni i miesięcy jest między dwiema datami. Darmowy kalkulator dni online — sprawdź do urlopu, rocznicy, terminu.">
+  <meta name="description" content="Oblicz, ile dni, tygodni i miesięcy jest między dwiema datami. Darmowy kalkulator dni online — sprawdź, ile dni zostało do urlopu, rocznicy czy terminu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://daybyday.today/kalkulator-dni.html">
   <meta property="og:title" content="Kalkulator Dni — ile dni między datami?">
   <meta property="og:site_name" content="DaybyDay">
-  <meta property="og:description" content="Oblicz ile dni, tygodni i miesięcy między dwiema datami. Sprawdź ile dni do wakacji, urodzin lub terminu.">
+  <meta property="og:description" content="Oblicz, ile dni, tygodni i miesięcy jest między dwiema datami. Sprawdź, ile dni zostało do wakacji, urodzin lub terminu.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://daybyday.today/og-image-v5.png">
   <meta property="og:url" content="https://daybyday.today/kalkulator-dni.html">
@@ -193,7 +193,7 @@
 <main class="page">
   <div class="page-label">Kalkulator</div>
   <h1 class="page-title">Ile dni między datami?</h1>
-  <p class="page-sub">Oblicz dokładną liczbę dni, tygodni i miesięcy między dwoma datami. Przydatne przy obliczaniu terminów, urlopów, pobytów za granicą i wiele więcej.</p>
+  <p class="page-sub">Oblicz dokładną liczbę dni, tygodni i miesięcy między dwiema datami. Przydatne przy obliczaniu terminów, urlopów, pobytów za granicą i nie tylko.</p>
 
   <div class="calc-card">
     <div class="form-grid">
@@ -212,7 +212,7 @@
 
   <div class="result-box" id="resultBox">
     <div class="result-main" id="resultDays">—</div>
-    <div class="result-label">dni między datami</div>
+    <div class="result-label" id="resultLabel">dni między datami</div>
     <div class="result-sub" id="resultSub"></div>
     <div class="result-links" id="resultLinks"></div>
   </div>
@@ -220,7 +220,7 @@
   <div class="info-box">
     <div class="info-icon">✈️</div>
     <div class="info-text">
-      <strong>Pobyt za granicą:</strong> jeśli obliczasz długość pobytu w innym kraju, dodaj 1 dzień do wyniku — zgodnie z przepisami granicznymi liczy się zarówno dzień przyjazdu, jak i wyjazdu.
+      <strong>Pobyt za granicą:</strong> jeśli liczysz dni pobytu w strefie Schengen (np. limit 90 dni w każdym okresie 180 dni), dodaj 1 dzień do wyniku — unijny kodeks graniczny wlicza zarówno dzień wjazdu, jak i dzień wyjazdu. Inne kraje mogą liczyć pobyt inaczej.
     </div>
   </div>
 
@@ -232,7 +232,7 @@
     </div>
     <div class="faq-item">
       <div class="faq-q">Do czego przydaje się kalkulator dni?</div>
-      <div class="faq-a">Najczęściej używa się go do obliczania: długości urlopu, pobytów zagranicznych (wiza, ubezpieczenie), terminów płatności i faktur, czasu do ważnych wydarzeń, okresu wypowiedzenia lub gwarancji.</div>
+      <div class="faq-a">Najczęściej używa się go do obliczania: długości urlopu, pobytów zagranicznych (wiza, ubezpieczenie), terminów płatności i faktur, czasu do ważnych wydarzeń, okresu wypowiedzenia lub gwarancji. Uwaga: urlop wypoczynkowy liczy się w dniach pracy, a kalkulator podaje dni kalendarzowe — dni robocze policzysz na stronie <a href="kalkulatory.html" style="color:inherit">Kalkulatory</a>.</div>
     </div>
     <div class="faq-item">
       <div class="faq-q">Czy lata przestępne są uwzględnione?</div>
@@ -266,7 +266,13 @@
   function parseLocalDate(str) {
     if (!str) return new Date(NaN);
     const [y, m, d] = str.split('-').map(Number);
-    return new Date(y, m - 1, d);
+    return makeDate(y, m - 1, d);
+  }
+  // Konstruktor Date traktuje lata 0-99 jako 1900-1999, stąd setFullYear.
+  function makeDate(y, m, d) {
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(y, m, d);
+    return date;
   }
   function toLocalISO(d) {
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -290,8 +296,8 @@
   }
   // Dodaje n miesięcy kalendarzowych; dzień przycinany do końca miesiąca (31 I + 1 mies. = 28/29 II)
   function addMonths(d, n) {
-    const t = new Date(d.getFullYear(), d.getMonth() + n, 1);
-    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    const t = makeDate(d.getFullYear(), d.getMonth() + n, 1);
+    const last = makeDate(t.getFullYear(), t.getMonth() + 1, 0).getDate();
     t.setDate(Math.min(d.getDate(), last));
     return t;
   }
@@ -300,7 +306,7 @@
     el.textContent = msg;
     el.hidden = !msg;
   }
-  function utcDay(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function utcDay(d) { return new Date(0).setUTCFullYear(d.getFullYear(), d.getMonth(), d.getDate()); }
   function calculate() {
     const from = parseLocalDate(document.getElementById('dateFrom').value);
     const to = parseLocalDate(document.getElementById('dateTo').value);
@@ -323,6 +329,7 @@
     const weeks = Math.floor(days / 7);
     const remWeekDays = days % 7;
     document.getElementById('resultDays').textContent = days.toLocaleString('pl');
+    document.getElementById('resultLabel').textContent = `${pl(days, 'dzień', 'dni', 'dni')} między datami`;
     document.getElementById('resultBox').classList.add('visible');
     const parts = [];
     if (years > 0) parts.push(`${years} ${pl(years, 'rok', 'lata', 'lat')}`);
