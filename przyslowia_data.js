@@ -125,7 +125,7 @@ const PROVERBS = {
     { d:27,  names:'Zyta, Teofil',                           p:['W kwietniu posusza, nic z ziemi się nie rusza.','Gdy w końcu kwietnia deszcz porosi, błogosławieństwo polom przynosi.'] },
     { d:28,  names:'Witalis, Piotr',                         p:['Jeśli w św. Paweł śnieg albo deszcz pada, dobrych się urodzajów spodziewać wypada.'] },
     { d:29,  names:'Katarzyna, Roberta',                     p:['Suchy marzec, chłodny kwiecień, mokry maj, będzie żyto jako gaj.'] },
-    { d:30,  names:'Katarzyna, Marian',                      p:['W kwietniu po brzegach lody niosą jęczmienia urody.'] },
+    { d:30,  names:'Katarzyna, Marian',                      p:['Kiedy w kwietniu słonko grzeje, tedy gbur nie zubożeje.'] },
   ],
   5: [
     { d:1,   names:'Józef',                                  p:['Maj chłodny i deszczowy — rok urodzajny.','Chłodny maj, dobry urodzaj.','Pierwszego maja deszcz, nieurodzaju wieszcz.','Na pierwszego maja szron obiecuje dobry plon.'] },
@@ -353,7 +353,7 @@ const PROVERBS = {
     { d:27,  names:'Walerian, Wirgiliusz',                   p:['Gdy zbyt długo złota jesień trzyma, nagle przyjdzie zima.','Gdy w listopadzie liść na szczytach drzew się trzyma, to w maju na nowe liście spadnie jeszcze zima.'] },
     { d:28,  names:'Jakub, Stefan',                          p:['Kiedy Zdzisiek rano szroni, zima jest w zasięgu dłoni.'] },
     { d:29,  names:'Saturnin, Błażej',                       p:['W listopadzie grzmi, rolnik dobrze śni.'] },
-    { d:30,  names:'Andrzej',                                p:['Na świętego Andrzeja trza kożucha dobrodzieja.','Święty Andrzej ci ukaże, co ci los przyniesie w darze.','Lej wosk na Andrzeja — los odczytaj.'] },
+    { d:30,  names:'Andrzej',                                p:['Na świętego Andrzeja trza kożucha dobrodzieja.','Święty Andrzej ci ukaże, co ci los przyniesie w darze.'] },
   ],
   12: [
     { d:1,   names:'Eligiusz, Blanka',                       p:['Jaki pierwszy dzień miesiąca, taki będzie aż do końca.','Jak się grudzień zaczyna, taka ma być cała zima.'] },
