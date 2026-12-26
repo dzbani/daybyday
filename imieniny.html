@@ -1477,12 +1477,48 @@ function buildTrendNarrative(name, vals, years) {
 
 let lastMatchedName = '';
 
+// Zdrobnienia z sekcji „Zdrobnienia” opisów (Kasia → Katarzyna). Przy kilku imionach (Bartek)
+// pierwsze jest najpopularniejsze. Mapa powstaje przy pierwszym wyszukiwaniu.
+let dimMap = null;
+function dimOwners(key, keyAscii) {
+  if (typeof NAME_DESCRIPTIONS_RICH === 'undefined') return [];
+  if (!dimMap) {
+    dimMap = {};
+    Object.keys(NAME_DESCRIPTIONS_RICH).forEach(n => {
+      if (!nameLookup[n.toLowerCase()]) return;
+      const m = NAME_DESCRIPTIONS_RICH[n].match(/<h3>Zdrobnienia<\/h3><p>([\s\S]*?)<\/p>/);
+      if (!m) return;
+      m[1].replace(/<[^>]+>/g, '').split(',').forEach(raw => {
+        const f = raw.trim().replace(/\.$/, '').toLowerCase();
+        if (!/^[a-ząćęłńóśźż]+$/.test(f) || f === n.toLowerCase()) return;
+        [f, normalize(f)].forEach(k => {
+          if (!dimMap[k]) dimMap[k] = [];
+          if (!dimMap[k].includes(n)) dimMap[k].push(n);
+        });
+      });
+    });
+  }
+  const pop = n => (typeof NAME_POPULARITY !== 'undefined' && NAME_POPULARITY[n]) || 0;
+  const list = (dimMap[key] || dimMap[keyAscii] || []).slice().sort((a, b) => pop(b) - pop(a));
+  return list.filter((n, i) => i === 0 || pop(n) >= 1000);
+}
+
 function doSearch(val) {
   lastMatchedName = '';
-  const keyRaw = val.toLowerCase();
-  const keyAscii = normalize(val);
+  let keyRaw = val.toLowerCase();
+  let keyAscii = normalize(val);
 
   let found = nameLookup[keyRaw] || nameLookup[keyAscii];
+
+  let dimNames = [];
+  if (!found) {
+    dimNames = dimOwners(keyRaw, keyAscii);
+    if (dimNames.length) {
+      keyRaw = dimNames[0].toLowerCase();
+      keyAscii = normalize(dimNames[0]);
+      found = nameLookup[keyRaw];
+    }
+  }
 
   if (!found) {
     const allKeys = Object.keys(nameLookup);
@@ -1582,6 +1618,7 @@ function doSearch(val) {
   body.innerHTML = `
     <div style="padding:.25rem 0">
       <div class="result-name" style="margin-bottom:1.25rem">${matchedName}</div>
+      ${dimNames.length ? `<p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">„${val.trim().charAt(0).toUpperCase() + val.trim().slice(1)}” to zdrobnienie imienia ${matchedName}.${dimNames.length > 1 ? ' Także: ' + dimNames.slice(1).map(n => `<a href="/imieniny.html?name=${encodeURIComponent(n)}" style="color:inherit;text-decoration:underline">${n}</a>`).join(', ') + '.' : ''}</p>` : ''}
       <p style="font-size:.9rem;line-height:1.7;margin-bottom:.75rem">
         ${minDays === 0 ? (gen ? `Dziś są imieniny <strong>${gen}</strong>!` : `Dziś imieniny obchodzi <strong>${matchedName}</strong>!`) : `Do najbliższych imienin${gen ? ` <strong>${gen}</strong>` : ''} ${leftVerb} <strong>${minDays}</strong> ${minDays===1?'dzień':'dni'}${monthsLabel}.`}
       </p>
