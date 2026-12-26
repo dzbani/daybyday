@@ -527,6 +527,7 @@
     if (type === 'dzielo') notes.push((r.ryczalt ? '' : 'Dzieło: bez składek ZUS i zdrowotnej, zaliczka PIT 12% od przychodu pomniejszonego o koszty, bez kwoty zmniejszającej. ') + 'Ulga PIT-0 nie obejmuje umów o dzieło. Dzieło zawarte z własnym pracodawcą lub wykonywane w jego ramach jest oskładkowane jak umowa o pracę/zlecenie — kalkulator tego nie obejmuje.');
     const przychodMc = r.brutto + r.ppkEmployer;
     if (o.pit0 && type !== 'dzielo' && przychodMc * 12 > LIMIT_PIT0) notes.push('Limit ulgi PIT-0 to 85 528 zł przychodu rocznie. Przy tej pensji kończy się w miesiącu: ' + MONTHS_NOM[Math.floor(LIMIT_PIT0 / przychodMc)].toLowerCase() + '. Od nadwyżki liczony jest podatek (patrz tabela „Twoje netto w ciągu roku”). Kalkulator zakłada, że nie masz innych przychodów objętych tą ulgą.');
+    if (type !== 'dzielo' && r.kosztPracodawcy > r.brutto + r.ppkEmployer + 0.005) notes.push(costLabel + ' obejmuje składkę wypadkową 1,67% — stawkę dla płatników zgłaszających nie więcej niż 9 ubezpieczonych, obowiązującą do 31.03.2027. Większe firmy mogą mieć inną stawkę.');
     document.getElementById('resultCard').innerHTML = `
       <div class="result-netto">${pln(r.netto)}</div>
       <div class="result-netto-label">netto ${type === 'etat' ? 'miesięcznie' : 'do wypłaty'}</div>

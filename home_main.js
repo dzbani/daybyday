@@ -221,6 +221,11 @@ function tzOffsetH(ms){
   return(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-Math.floor(ms/1000)*1000)/3600000;
 }
 
+// Przesunięcie strefy LOC_TZ o lokalnej północy rozpoczynającej dobę (dayUTC = północ UTC tej daty).
+// Samo tzOffsetH(dayUTC) myli się o 1 h w strefach na wschód/zachód od Europy, gdy zmiana czasu
+// wypada między północą lokalną a północą UTC (np. Auckland).
+function midnightOffsetH(dayUTC){return tzOffsetH(dayUTC-tzOffsetH(dayUTC)*3600000);}
+
 // Czas letni UE: ostatnia niedziela marca 01:00 UTC -> ostatnia niedziela pazdziernika 01:00 UTC.
 // Liczone wprost z daty docelowej (nie z zegara systemowego przegladarki/robota), zeby dzialalo
 // poprawnie niezaleznie od strefy czasowej odwiedzajacego.
@@ -315,14 +320,15 @@ function calcSunTimes(year,month,day){
 
 function calcDayLenMin(year,month,day){
   const c=calcSunCore(year,month,day,LOC_LAT,LOC_LON);
-  return c?Math.round(c.lenH*60):0;
+  // dzień polarny trwa całą dobę (bez tego „najdłuższy dzień roku” za kołem podbiegunowym wychodził 0)
+  return c?Math.round(c.lenH*60):(calcSunCore.polar==='day'?1440:0);
 }
 
 function fmtDiff(mins){
   const h=Math.floor(Math.abs(mins)/60),m=Math.abs(mins)%60;
-  if(h===0)return`${m} min.`;
+  if(h===0)return`${m} min`;
   if(m===0)return`${h} godz.`;
-  return`${h} godz. i ${m} min.`;
+  return`${h} godz. i ${m} min`;
 }
 
 // ── Faza księżyca ─────────────────────────────────────────────
@@ -403,11 +409,12 @@ function getMoonPhase(year,month,day){
   // wciąż wysokiej (~97-98%) jasności. Wcześniejsza wersja z szerokim,
   // symetrycznym oknem (SYNODIC/8, ~3,69 dnia) była oparta tylko na
   // kalendarzswiat.pl, który okazał się jedynym odstającym źródłem.
-  // Dzień kardynalny (Nów/kwadra/Pełnia) = dzień czasu polskiego, w którym elongacja przekracza 0/90/180/270° (data lokalna dokładnego
+  // Dzień kardynalny (Nów/kwadra/Pełnia) = dzień czasu wybranej lokalizacji (domyślnie polskiego), w którym elongacja przekracza 0/90/180/270° (data lokalna dokładnego
   // momentu, jak w almanachach i na /kalendarz-ksiezycowy/); pozostałe dni — faza przejściowa wg ćwiartki elongacji o 12:00 UTC.
   // Wcześniej okna wiekowe ±0,5 d o 12:00 UTC: w ok. 3% faz etykieta lądowała na sąsiednim dniu (np. pełnia 24.12.2026 02:28).
-  const tzOff=isPolandDST(year,month,day)?2:1, jd0=JD-0.5-tzOff/24;
-  const qa=Math.floor(moonSun(jd0).elong/90), qb=Math.floor(moonSun(jd0+1).elong/90);
+  const dayUTC=Date.UTC(year,month-1,day);
+  const jd0=JD-0.5-midnightOffsetH(dayUTC)/24, jd1=JD+0.5-midnightOffsetH(dayUTC+86400000)/24;
+  const qa=Math.floor(moonSun(jd0).elong/90), qb=Math.floor(moonSun(jd1).elong/90);
   const PH_CARD=[['Nów','🌑'],['Pierwsza kwadra','🌓'],['Pełnia','🌕'],['Ostatnia kwadra','🌗']];
   const PH_TRANS=[['Wzrastający sierp','🌒'],['Wzrastający garb','🌔'],['Zanikający garb','🌖'],['Zanikający sierp','🌘']];
   const phPick=(qa!==qb)?PH_CARD[qb]:PH_TRANS[Math.floor(elong/90)];
@@ -421,13 +428,12 @@ function getMoonPhase(year,month,day){
   const signIdx=Math.floor(moonLon/30)%12;
 
   // Następna pełnia — szukana algorytmicznie (moment, gdy elongacja Księżyca od Słońca = 180°):
-  // krok 6 h od południa UTC danego dnia, potem bisekcja do ~1 min. Wcześniejsza wersja miała
+  // krok 6 h od początku doby (żeby w dniu pełni pokazać „dzisiaj” także po jej momencie), potem bisekcja do ~1 min. Wcześniejsza wersja miała
   // zaszytą tablicę dat USNO kończącą się 24.12.2026 — po tej dacie karta pokazywała na stałe
   // "24 grudnia (za 0 dni)". Dokładność wzoru (~kilka min) wystarcza do daty i liczby dni.
-  const nowMs=new Date(Date.UTC(year,month-1,day,12,0)).getTime();
   let fullJD=null;
   {
-    let t0=JD,e0=elong;
+    let t0=jd0,e0=moonSun(jd0).elong;
     for(let i=0;i<130&&fullJD===null;i++){
       const t1=t0+0.25,e1=moonSun(t1).elong;
       if(e0<180&&e1>=180){
@@ -440,12 +446,13 @@ function getMoonPhase(year,month,day){
   }
   let nextFull='—';
   if(fullJD!==null){
-    const nextFM=new Date((fullJD-2440587.5)*86400000);
-    const daysToFull=Math.max(0,(nextFM.getTime()-nowMs)/86400000);
-    const nDays=Math.round(daysToFull);
-    nextFull=`${nextFM.getDate()} ${MONTH_GEN[nextFM.getMonth()+1]} (${nDays===0?'dzisiaj':`za ${nDays} ${nDays===1?'dzień':'dni'}`})`;
+    // data i liczba dni wg kalendarza lokalizacji (wcześniej zaokrąglana różnica godzin: błąd o 1 dzień)
+    const fullMs=(fullJD-2440587.5)*86400000;
+    const nextFM=new Date(fullMs+tzOffsetH(fullMs)*3600000);
+    const nDays=Math.floor(nextFM.getTime()/86400000)-dayUTC/86400000;
+    nextFull=`${nextFM.getUTCDate()} ${MONTH_GEN[nextFM.getUTCMonth()+1]} (${nDays===0?'dzisiaj':`za ${nDays} ${nDays===1?'dzień':'dni'}`})`;
   }
-  return{phase:`${icon} ${phase}`,age:`${ageSinceNew.toFixed(1).replace('.',',')} dni`,bright:`${bright}%`,sign:MOON_SIGNS[signIdx],nextFull};
+  return{phase:`${icon} ${phase}`,age:`${ageSinceNew.toFixed(1).replace('.',',')} dnia`,bright:`${bright}%`,sign:MOON_SIGNS[signIdx],nextFull};
 }
 
 // ── Wschód/zachód księżyca ─────────────────────────────────────
@@ -531,7 +538,7 @@ function getMoonRiseSet(year,month,day,lat,lon){
   // godzin UTC względem JD0 (przesunięcie z początku i z końca doby: w dniu zmiany czasu się różnią).
   // Wcześniej okno 0..25,1 h UTC (= 02:00 do 03:06 następnego dnia latem) — w dniu bez wschodu
   // pokazywało wschód z następnego dnia (znalezione 6.10.2026: 5 X "01:24", 6 X "02:51").
-  const t0=-tzOffsetH(dayUTC),t1=24-tzOffsetH(Date.UTC(year,month-1,day+1));
+  const t0=-midnightOffsetH(dayUTC),t1=24-midnightOffsetH(Date.UTC(year,month-1,day+1));
   let riseT=null,setT=null,prev=moonAlt(t0);
   for(let t=t0+0.1;t<=t1+1e-9;t+=0.1){
     const curr=moonAlt(t);
@@ -540,7 +547,9 @@ function getMoonRiseSet(year,month,day,lat,lon){
     prev=curr;
   }
 
-  return{rise:riseT!==null?fmt(riseT):'—',set:setT!==null?fmt(setT):'—'};
+  // zdarzenie w ostatnich sekundach doby nie może zaokrąglić się do „00:00”
+  const last=t1-1/60;
+  return{rise:riseT!==null?fmt(Math.min(riseT,last)):'—',set:setT!==null?fmt(Math.min(setT,last)):'—'};
 }
 
 // ── Główna logika ─────────────────────────────────────────────
@@ -724,12 +733,15 @@ function getMoonRiseSet(year,month,day,lat,lon){
     dlText=`<span>Dzień trwa <strong>${lh} godz. ${lm} min</strong>. (Czasy podano dla lokalizacji ${LOC_NAME})</span>`;
   } else {
     dlText=`<span>Dzień trwa <strong>${lh} godz. ${lm} min</strong>`;
-    if(diffLong===0){
-      dlText+=', jest najdłuższym dniem roku';
-    } else if(diffLong>0){
-      dlText+=`, jest krótszy od najdłuższego o ${fmtDiff(diffLong)}`;
+    if(diffShort<=0){
+      dlText+=`, jest najkrótszym dniem roku i jest krótszy od najdłuższego o ${fmtDiff(diffLong)}`;
+    } else if(diffLong<=0){
+      dlText+=`, jest najdłuższym dniem roku i jest dłuższy od najkrótszego o ${fmtDiff(diffShort)}`;
+    } else {
+      dlText+=`, jest krótszy od najdłuższego o ${fmtDiff(diffLong)} i jest dłuższy od najkrótszego o ${fmtDiff(diffShort)}`;
     }
-    dlText+=` i jest dłuższy od najkrótszego o ${fmtDiff(diffShort).replace(/\.$/,'')}. (Czasy podano dla lokalizacji ${LOC_NAME})</span>`;
+    if(!dlText.endsWith('.'))dlText+='.';
+    dlText+=` (Czasy podano dla lokalizacji ${LOC_NAME})</span>`;
   }
   document.getElementById('dayLengthInfo').innerHTML=dlText;
 
