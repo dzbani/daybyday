@@ -39,6 +39,7 @@ Wszystko i zawsze jednym agentem, chyba że użytkownik wyraźnie zdecyduje inac
 - Wybór: localStorage `dbd-consent` (`granted`/`denied`); zmiana: `window.dbdCookieSettings()` (przycisk w `polityka-prywatnosci.html`). W ramce (widżety) komunikat się nie pokazuje. Reklam skrypt nie obsługuje (komunikat Google z panelu AdSense).
 - Skrypt mają też strony treściowe (`imieniny/`, `swieto/`, `kartka/`, `swieta-liturgiczne/`; od 27.11.2026) — nowa strona (także pisana ręcznie) musi go dostać. Bez niego celowo: `kartka/*/widget/` i `widget/`.
 - `consent.js` jest w SW cache-first — po jego zmianie `node scripts/bump_sw.js`.
+- `consent.js` dodaje też (26.12.2026) w menu na telefonie link „Kalendarze” → `/#kalendarze` na stronach z przyciskiem ☰ (nie ma go w HTML, żeby nie przebudowywać setek stron).
 - Zmiana listy usług, cookies lub danych w `localStorage` = aktualizacja `polityka-prywatnosci.html`.
 
 ## Dane strony głównej wydzielone do `home_*.js` (15.10.2026)

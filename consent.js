@@ -85,6 +85,34 @@
 
   window.dbdCookieSettings = show;
 
+  // Menu na telefonie (strony z przyciskiem ☰): link „Kalendarze” do karty na stronie głównej.
+  // Dodawany tutaj, bo ten plik jest na każdej stronie — bez przebudowy setek plików HTML.
+  function calendarsLink() {
+    var list = document.querySelector('.topnav .nav-links');
+    var burger = document.querySelector('.topnav .nav-burger');
+    if (!list || !burger || list.querySelector('.nav-calendars')) return;
+    var li = document.createElement('li');
+    li.className = 'nav-calendars';
+    var a = document.createElement('a');
+    a.href = '/#kalendarze';
+    a.textContent = 'Kalendarze';
+    a.onclick = function () { list.classList.remove('open'); burger.classList.remove('open'); };
+    li.appendChild(a);
+    var style = document.createElement('style');
+    style.textContent = '@media (min-width:769px){.topnav .nav-links .nav-calendars{display:none}}';
+    document.head.appendChild(style);
+    var third = list.children[3];
+    list.insertBefore(li, third || null);
+  }
+  // karty nad „Kalendarzami” dorysowują się po starcie, więc po load przewijamy jeszcze raz
+  function toCalendars() {
+    var card = document.getElementById('kalendarze');
+    if (card && location.hash === '#kalendarze') setTimeout(function () { card.scrollIntoView({ behavior: 'instant' }); }, 300);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', calendarsLink);
+  else calendarsLink();
+  window.addEventListener('load', toCalendars);
+
   var choice = read();
   if (choice === 'granted') start(); else stop();
 

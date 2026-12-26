@@ -1,4 +1,4 @@
-﻿// Główny skrypt strony głównej (index.html) — wydzielony 15.10.2026 z HTML (było ok. 70 KB inline w każdym pobraniu strony).
+// Główny skrypt strony głównej (index.html) — wydzielony 15.10.2026 z HTML (było ok. 70 KB inline w każdym pobraniu strony).
 // Plik jest cache'owany przez Service Worker (cache-first) pod adresem home_main.js?v=NNN — po KAŻDEJ zmianie uruchom
 // node scripts/bump_sw.js (podbija wersję sw.js i ?v= przy home_*.js w index.html). Dane: home_names.js, home_holidays.js
 // (ładowane synchronicznie przed tym plikiem) oraz home_quotes.js + przyslowia_data.js (ładowane leniwie przez loadHomeLazy).
@@ -592,7 +592,7 @@ function getMoonRiseSet(year,month,day,lat,lon){
   const dayNameEl=document.getElementById('dayName');
   dayNameEl.textContent=DAY_NOM[T.getDay()];
   if(T.getDay()===0) dayNameEl.classList.add('sun');
-  document.getElementById('dateDisplay').innerHTML=`${d} ${MONTH_GEN[m]}<br>${y}`;
+  document.getElementById('dateDisplay').innerHTML=`${d} ${MONTH_GEN[m]} <br>${y}`;
   const isLeap=y%4===0&&(y%100!==0||y%400===0);
   const daysInYear=isLeap?366:365;
   const remaining=daysInYear-doy;
