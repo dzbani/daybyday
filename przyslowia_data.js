@@ -61,6 +61,7 @@ const PROVERBS = {
     { d:26,  names:'Mirosława',                              p:['Kiedy luty nie wymrozi, to maj śniegiem nam pogrozi.','Luty gdy wiatrów i mrozów nie daje, prowadzi rok słotny i nieurodzaje.'] },
     { d:27,  names:'Gabriel, Leander',                       p:['Luty, szykuj buty, bo nadejdą deszcze, pluty.','Kiedy kot w lutym na słonku się grzeje, musi w marcu zajść na przypiecek.'] },
     { d:28,  names:'Roman, Makary',                          p:['Kiedy w lutym tajanie, szykuj chłopie sanie.'] },
+    { d:29,  names:'Roman',                                  p:['Jeśli w lutym rosa pada, nowe przymrozki zapowiada.'] },
   ],
   3: [
     { d:1,   names:'Albin, Antonina',                        p:['W marcu jak w garncu.','Na świętego Albina rzadka u ludzi mina, bo post się zaczyna.'] },

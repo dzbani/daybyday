@@ -183,6 +183,7 @@
   <h1 class="page-title">Kalendarz przysłów polskich</h1>
   <p class="page-sub">Tradycyjne przysłowia polskie przyporządkowane do dni i miesięcy. Mądrość ludowa na temat pogody, przyrody, rolnictwa i codziennego życia przekazywana przez pokolenia.</p>
 
+  <p id="yearNote" style="font-size:.75rem;color:var(--muted);margin:0 0 .75rem;"></p>
   <div class="month-tabs" id="monthTabs"></div>
   <div id="monthSections"></div>
 </main>
@@ -205,6 +206,7 @@ const WEEKDAYS = ['niedziela','poniedziałek','wtorek','środa','czwartek','pią
 const today = new Date();
 const todayM = today.getMonth() + 1, todayD = today.getDate();
 
+document.getElementById('yearNote').textContent = 'Dni tygodnia podano dla ' + today.getFullYear() + ' roku.';
 const tabsEl = document.getElementById('monthTabs');
 const sectionsEl = document.getElementById('monthSections');
 
@@ -231,7 +233,8 @@ MONTHS.forEach((m, i) => {
   } else {
     sec.innerHTML = days.map(day => {
       const date = new Date(today.getFullYear(), mNum-1, day.d);
-      const wd = WEEKDAYS[date.getDay()];
+      // 29 lutego w roku nieprzestępnym „przeskakuje” na 1 marca — wtedy zamiast dnia tygodnia informacja
+      const wd = date.getMonth() === mNum-1 ? WEEKDAYS[date.getDay()] : 'tylko w latach przestępnych';
       const isToday = mNum === todayM && day.d === todayD;
       const todayBadge = isToday ? '<span class="today-badge">Dziś</span>' : '';
       const icons = ['🌾','🌿','☁️','🌧️','❄️','☀️','🌻'];
