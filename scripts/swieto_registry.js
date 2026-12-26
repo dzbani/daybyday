@@ -35,6 +35,8 @@ const NAME_ALIASES = {
   'Dzień Osób z Chorobą Parkinsona': 'swiatowy-dzien-parkinsona',
   'Dzień Rowerowy': 'dzien-rowerowy',
   // 3 III i 21 III: zdublowane wpisy połączone 01.11.2026 (stare adresy = strony-przekierowania)
+  // 13 X: zdublowany wpis połączony 26.12.2026
+  'Międzynarodowy Dzień Ograniczania Klęsk Żywiołowych': 'miedzynarodowy-dzien-ograniczania-skutkow-katastrof',
   'Międzynarodowy Dzień Pisarzy': 'dzien-pisarzy',
   'Światowy Dzień Lasu': 'dzien-lasow',
   'Międzynarodowy Dzień Sprzeciwu Wobec Tam': 'miedzynarodowy-dzien-dzialan-na-rzecz-rzek',

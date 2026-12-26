@@ -334,7 +334,9 @@
     return new Date(yy,Math.floor((h+l-7*mm+114)/31)-1,((h+l-7*mm+114)%31)+1);
   }
   function isHolidayDate(year, m1, d){
-    if (FIXED_HOLIDAYS.has(`${m1}-${d}`)) return true;
+    // 6 stycznia jest wolny od 2011 r., Wigilia od 2025 r.
+    const notYet = (m1===1 && d===6 && year<2011) || (m1===12 && d===24 && year<2025);
+    if (FIXED_HOLIDAYS.has(`${m1}-${d}`) && !notYet) return true;
     const easterMs = easterDateKal(year).getTime(), dayMs = 86400000;
     return [0,1,49,60].some(off => {
       const dt = new Date(easterMs + off*dayMs);

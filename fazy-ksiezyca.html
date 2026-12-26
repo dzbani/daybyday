@@ -48,7 +48,8 @@
     .phase-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; display:flex; gap:1.25rem; align-items:flex-start; transition:border-color .15s; }
     .phase-card:hover { border-color:#C8C4BE; }
     .phase-card.today { border-color:var(--text); }
-    .phase-card.past { opacity:.6; }
+    .phase-card.past { background:transparent; border-style:dashed; }
+    .phase-card.past .phase-name, .phase-card.past strong { color:var(--muted); }
     .moon-icon { font-size:2.5rem; line-height:1; flex-shrink:0; }
     .phase-info { flex:1; }
     .phase-date { font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.35rem; }

@@ -891,7 +891,6 @@ const HOLIDAYS=[
 [12,10,'Dzień Kolumba w Ameryce','','inne'],
 [12,10,'Międzynarodowy Dzień Reumatyzmu','','inne'],
 [12,10,'Dzień Bezpiecznego Komputera','','inne'],
-[13,10,'Międzynarodowy Dzień Ograniczania Klęsk Żywiołowych','','inne'],
 [13,10,'Dzień Bez Stanika','','inne'],
 [13,10,'Międzynarodowy Dzień Ograniczania Skutków Katastrof','','inne'],
 [13,10,'Dzień Dawcy Szpiku','','inne'],

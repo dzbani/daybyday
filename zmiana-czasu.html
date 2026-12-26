@@ -40,7 +40,8 @@
     .change-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:2rem; position:relative; overflow:hidden; }
     .change-card.summer { border-top:3px solid #F4A261; }
     .change-card.winter { border-top:3px solid #5D93C4; }
-    .change-card.past { opacity:.65; }
+    .change-card.past { background:transparent; border-style:dashed; }
+    .change-card.past .change-date, .change-card.past .change-desc strong { color:var(--muted); }
     .change-badge { display:inline-flex; align-items:center; gap:.35rem; font-size:.68rem; font-weight:600; padding:.2rem .65rem; border-radius:60px; margin-bottom:1rem; }
     .badge-summer { background:#FEF3E8; color:#C05700; }
     .badge-winter { background:#EBF3FB; color:#1A5276; }

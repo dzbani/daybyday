@@ -133,7 +133,7 @@ const breadcrumbHtml = items => `<nav class="breadcrumb" aria-label="breadcrumb"
 
 const HUB = `${SITE}/kalendarz-ksiezycowy/`;
 const yearsNav = cur => `<nav class="mc-years" aria-label="Kalendarz księżycowy na inne lata">${YEARS_ALL.map(v => v === cur ? `<span class="cur" aria-current="page">${v}</span>` : `<a href="/kalendarz-ksiezycowy/${v}/">${v}</a>`).join('')}</nav>`;
-const HOW = `Momenty nowiu, kwadr i pełni liczymy ze wzorów astronomicznych (Meeus, „Astronomical Algorithms”), z dokładnością do ok. minuty, i podajemy w czasie polskim (CET zimą, CEST latem). Wschody, górowania i zachody Księżyca podajemy dla Poznania; w innych miejscowościach w Polsce różnią się o kilkadziesiąt minut.`;
+const HOW = `Momenty nowiu, kwadr i pełni liczymy ze wzorów astronomicznych (Meeus, „Astronomical Algorithms”), z dokładnością do ok. minuty, i podajemy w czasie polskim (CET zimą, CEST latem). Wschody, górowania i zachody Księżyca podajemy dla Poznania; w innych miejscowościach w Polsce różnią się — od kilku do kilkudziesięciu minut.`;
 
 // ── strona miesiąca ──────────────────────────────────────────────────────────
 function monthPage(y, m) {

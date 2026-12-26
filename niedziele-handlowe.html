@@ -60,7 +60,8 @@
     .faq p strong { color:var(--text); }
     .sunday-row { display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; transition:border-color .15s; }
     .sunday-row:hover { border-color:#C8C4BE; }
-    .sunday-row.past { opacity:.55; }
+    .sunday-row.past { background:transparent; border-style:dashed; }
+    .sunday-row.past .sun-date, .sunday-row.past .sun-name { color:var(--muted); }
     .sunday-row.today { border-color:var(--text); }
     .sunday-row.upcoming.is-open { background:var(--open); border-color:#B6DDB8; }
     .sun-date { font-size:.9rem; font-weight:600; min-width:140px; }
