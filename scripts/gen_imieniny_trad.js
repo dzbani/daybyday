@@ -33,4 +33,17 @@ fs.writeFileSync(path.join(ROOT, 'imieniny_tradycyjne.js'),
   '// Imiona z NAMES potwierdzone przez tradycyjne kalendarze (Wikipedia ∪ imieniny.rky.pl),\n' +
   '// posortowane wg popularności (name_popularity.js).\n' +
   'const IMIENINY_TRAD={\n' + body + '\n};\n');
+// Imiona główne dnia — ta sama reguła i kolejność co na stronie głównej (home_main.js), czyta ją imieniny.html
+const POPULAR = new Set(eval(fs.readFileSync(path.join(ROOT, 'home_main.js'), 'utf8').match(/const POPULAR=new Set\((\[[^\]]*\])\)/)[1]));
+const mainOut = {};
+for (const [m, d, names] of NAMES) {
+  const k = m + '-' + d;
+  const trad = out[k];
+  let main = names.filter(n => POPULAR.has(n) && (!trad || trad.includes(n)));
+  if (!main.length && trad) main = names.filter(n => trad.slice(0, 3).includes(n));
+  mainOut[k] = main.length ? main : names.slice(0, 3);
+}
+fs.appendFileSync(path.join(ROOT, 'imieniny_tradycyjne.js'),
+  '// Imiona główne dnia (reguła strony głównej) — nagłówek „Imieniny dziś” na imieniny.html.\n' +
+  'const IMIENINY_MAIN={\n' + Object.entries(mainOut).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(',\n') + '\n};\n');
 console.log('dni:', Object.keys(out).length, '| imion:', total);

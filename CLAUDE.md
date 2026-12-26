@@ -166,6 +166,8 @@ Odkryte 15-16.09.2026 przy pełnym, dwurundowym audycie całej bazy 400+ cytató
 - **Jak weryfikować daty:** (1) strona dnia w pl.wikipedia (lista „Imieniny obchodzą”), (2) hasło o imieniu („imieniny obchodzi…”). Baza jest nadzbiorem list z Wikipedii (współczesne kalendarze) — samo ich niepokrycie nie jest błędem; podejrzane są DATY rzadkich imion (<300 nosicieli) bez żadnego potwierdzenia, zwłaszcza przesunięte o 1 dzień (np. Donald 14.7 zamiast 15.7). Nie wnioskować z portali-ankiet (halloween.friko.net). Imię bez śladu w polskim kalendarzu (Marisa, Latika) — usuwać z bazy.
 - **Wikipedia API:** pełny tekst przez `prop=revisions` (20 tytułów/zapytanie, przerwa 4 s); `prop=extracts` ucina do ok. 1200 znaków.
 
+**Nagłówek „Imieniny dziś” na `imieniny.html` (26.12.2026):** ta sama kolejność co na stronie głównej, z `IMIENINY_MAIN` w `imieniny_tradycyjne.js`. Po zmianie zbioru `POPULAR` w `home_main.js` też uruchom `node scripts/gen_imieniny_trad.js`.
+
 ## Weryfikacja danych kalendarzowych/astronomicznych
 
 - Wielkanoc: algorytm Meeusa/Jonesa/Butchera (użyty w wielu plikach, zweryfikowany).

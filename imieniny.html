@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
   <!-- Statystyki dopiero po zgodzie -->
@@ -337,6 +337,7 @@
 <script src="name_descriptions_rich.js"></script>
 <script src="name_genitive.js"></script>
 <script src="imieniny_slugs.js"></script>
+<script src="imieniny_tradycyjne.js"></script>
 <script>
 // Polska baza imienin — format: [miesiąc(1-12), dzień, [imiona]]
 const NAMES=
@@ -810,15 +811,12 @@ function nameSlug(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
   const entry = NAMES.find(([m,d])=>m===hM && d===hD);
   if(!entry){ namesEl.textContent='Brak danych imieninowych dla tego dnia.'; return; }
 
-  // Podział: główne (ten dzień = ich główny dzień) vs poboczne
+  // Podział i kolejność jak na stronie głównej: imiona główne dnia (IMIENINY_MAIN), potem reszta
   const allNames = entry[2];
-  const primary = [...allNames]
-    .filter(n=>{ const p=NAME_PRIMARY_DAY[n]; return !p||(p[0]===hD&&p[1]===hM); })
-    .sort((a,b)=>(NAME_POPULARITY[b]||0)-(NAME_POPULARITY[a]||0));
-  const secondary = [...allNames]
-    .filter(n=>{ const p=NAME_PRIMARY_DAY[n]; return p&&(p[0]!==hD||p[1]!==hM); })
-    .sort((a,b)=>(NAME_POPULARITY[b]||0)-(NAME_POPULARITY[a]||0));
-
+  const main = (typeof IMIENINY_MAIN !== 'undefined' && IMIENINY_MAIN[`${hM}-${hD}`]) || [];
+  let primary = allNames.filter(n => main.includes(n));
+  if (!primary.length) primary = allNames.slice(0, 3);
+  const secondary = allNames.filter(n => !primary.includes(n));
   const mkLink = (n, cls) => {
     const slug = nameSlug(n);
     const href = (typeof IMIENINY_SLUGS !== 'undefined' && IMIENINY_SLUGS.has(slug)) ? `/imieniny/${slug}/` : `/imieniny.html?name=${encodeURIComponent(n)}`;
