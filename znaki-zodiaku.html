@@ -5,11 +5,11 @@
   <script src="/consent.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Znaki Zodiaku — daty, cechy i opis każdego znaku | DaybyDay</title>
-  <meta name="description" content="Wszystkie 12 znaków zodiaku: daty, cechy charakteru, żywioły i planety. Sprawdź pod jakim znakiem się urodziłeś.">
+  <title>Znaki zodiaku — daty, cechy i opis każdego znaku | DaybyDay</title>
+  <meta name="description" content="Wszystkie 12 znaków zodiaku: daty, cechy charakteru, żywioły i planety. Sprawdź, pod jakim znakiem się urodziłeś.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://daybyday.today/znaki-zodiaku.html">
-  <meta property="og:title" content="Znaki Zodiaku — daty, cechy i opis każdego znaku">
+  <meta property="og:title" content="Znaki zodiaku — daty, cechy i opis każdego znaku">
   <meta property="og:site_name" content="DaybyDay">
   <meta property="og:description" content="12 znaków zodiaku z datami i opisami. Sprawdź swój znak i poznaj jego cechy charakterystyczne.">
   <meta property="og:type" content="website">
@@ -207,7 +207,7 @@
 
 <main class="page">
   <div class="page-label">Astrologia</div>
-  <h1 class="page-title">Znaki Zodiaku <span class="zodYear">2026</span></h1>
+  <h1 class="page-title">Znaki zodiaku <span class="zodYear">2026</span></h1>
   <p class="page-sub">Sprawdź swój znak zodiaku, poznaj daty graniczne z dokładnością astronomiczną i odkryj cechy charakteru przypisywane każdemu z 12 znaków.</p>
 
   <div class="calc-card">
@@ -226,6 +226,7 @@
         <div class="sign-name" id="srName"></div>
         <div class="sign-dates-txt" id="srDates"></div>
         <div class="sign-traits" id="srTraits"></div>
+        <div class="sign-dates-txt" id="srNote" style="margin-top:.6rem;max-width:34rem" hidden></div>
       </div>
     </div>
   </div>
@@ -346,12 +347,60 @@ function calcSign() {
     return;
   }
   err.hidden = true;
-  const s = getSign(d);
+  // Popularne daty to uproszczenie: rozstrzyga położenie Słońca w dniu urodzenia.
+  const day = sunDay(d);
+  const popular = getSign(d);
+  const s = day.change ? (popular === SIGNS[day.to] ? SIGNS[day.to] : SIGNS[day.from]) : SIGNS[day.from];
+  const note = document.getElementById('srNote');
+  if (day.change) {
+    note.textContent = 'Dzień graniczny: Słońce zmieniło znak ok. ' + day.time + ' (czasu obowiązującego w Polsce). Urodzonym wcześniej tego dnia przypisuje się znak ' + SIGNS[day.from].name + ', później — ' + SIGNS[day.to].name + '.';
+  } else if (s !== popular) {
+    note.textContent = 'Popularne tabele podają dla tego dnia znak ' + popular.name + ', ale w tym roku Słońce było przez całą dobę w znaku ' + s.name + '.';
+  }
+  note.hidden = !day.change && s === popular;
   document.getElementById('srSymbol').textContent = s.symbol;
   document.getElementById('srName').textContent = s.name;
   document.getElementById('srDates').textContent = s.dates + ' · ' + s.element + ' · ' + s.planet;
   document.getElementById('srTraits').innerHTML = s.traits.map(t=>`<span class="sign-trait">${t}</span>`).join('');
   document.getElementById('signResult').classList.add('visible');
+}
+
+// Długość ekliptyczna Słońca (Meeus, rozdz. 25, niska precyzja: ok. 0,01°,
+// czyli ok. 15 minut na momencie zmiany znaku).
+function sunLongitude(ms) {
+  const T = (ms / 86400000 + 2440587.5 - 2451545) / 36525, rad = Math.PI / 180;
+  const M = (357.52911 + 35999.05029 * T) * rad;
+  const C = (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+  const lon = 280.46646 + 36000.76983 * T + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * rad);
+  return ((lon % 360) + 360) % 360;
+}
+function warsawParts(ms) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Warsaw', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date(ms));
+  const p = t => parts.find(x => x.type === t).value;
+  return { d: +p('day'), m: +p('month'), time: p('hour') + ':' + p('minute') };
+}
+// Znak (indeks w SIGNS) na początku i na końcu doby urodzenia w Polsce;
+// jeśli Słońce zmieniło wtedy znak, także przybliżona godzina zmiany.
+function sunDay(date) {
+  const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  const utc = new Date(Date.UTC(2000, 0, 1)); utc.setUTCFullYear(y, m - 1, d);
+  const noon = utc.getTime() + 43200000;
+  const sign = ms => Math.floor(sunLongitude(ms) / 30);
+  let lo = noon - 129600000, hi = noon + 129600000;
+  if (sign(lo) !== sign(hi)) {
+    const first = sign(lo);
+    while (hi - lo > 60000) { const mid = (lo + hi) / 2; if (sign(mid) === first) lo = mid; else hi = mid; }
+    const idx = EXACT_MIN[new Date(hi).getUTCFullYear()];
+    if (idx) {
+      const exact = Date.UTC(new Date(hi).getUTCFullYear(), 0, 1) + idx[sign(hi)] * 60000;
+      if (Math.abs(exact - hi) < 3600000) hi = exact;
+    }
+    const w = warsawParts(hi);
+    if (w.d === d && w.m === m) return { change:true, from:first, to:(first + 1) % 12, time:w.time };
+    const i = hi > noon ? first : (first + 1) % 12;
+    return { change:false, from:i, to:i };
+  }
+  return { change:false, from:sign(noon), to:sign(noon) };
 }
 
 // Render signs grid

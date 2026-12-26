@@ -33,10 +33,10 @@ vm.createContext(sandbox);
 vm.runInContext('this.__C__ = ' + citiesMatch[1], sandbox);
 const CITIES = sandbox.__C__;
 
-const OLD_TITLE = '<title>Wschód i Zachód Słońca w Polsce | DaybyDay</title>';
-const OLD_DESC = '<meta name="description" content="Godziny wschodu i zachodu słońca w Polsce na każdy dzień roku. Sprawdź o której wschodzi i zachodzi słońce w Twoim mieście.">';
+const OLD_TITLE = '<title>Wschód i zachód słońca w Polsce | DaybyDay</title>';
+const OLD_DESC = '<meta name="description" content="Godziny wschodu i zachodu słońca w Polsce na każdy dzień roku. Sprawdź, o której wschodzi i zachodzi słońce w Twoim mieście.">';
 const OLD_CANONICAL = '<link rel="canonical" href="https://daybyday.today/wschody-zachody.html">';
-const OLD_OG_TITLE = '<meta property="og:title" content="Wschód i Zachód Słońca w Polsce">';
+const OLD_OG_TITLE = '<meta property="og:title" content="Wschód i zachód słońca w Polsce">';
 const OLD_OG_DESC = '<meta property="og:description" content="Godziny wschodu i zachodu słońca na każdy dzień roku. Wybierz miasto i sprawdź długość dnia.">';
 const OLD_OG_URL = '<meta property="og:url" content="https://daybyday.today/wschody-zachody.html">';
 const OLD_LOCATION_STATUS_CSS = '.location-status { font-size:.78rem; color:var(--muted); margin-top:-.5rem; margin-bottom:1.5rem; min-height:1.2em; }';
@@ -79,7 +79,7 @@ function buildPage(slug, city) {
   const cityIn = `${PREP[slug] || 'w'} ${LOCATIVE[slug]}`;
   const title = `Wschód i zachód słońca ${cityIn} | DaybyDay`;
   const ogTitle = `Wschód i zachód słońca ${cityIn}`;
-  const metaDesc = `Godziny wschodu i zachodu słońca ${cityIn} na każdy dzień roku. Sprawdź o której wschodzi i zachodzi słońce oraz długość dnia ${cityIn}.`;
+  const metaDesc = `Godziny wschodu i zachodu słońca ${cityIn} na każdy dzień roku. Sprawdź, o której wschodzi i zachodzi słońce oraz długość dnia ${cityIn}.`;
 
   const breadcrumbItems = [
     { name: 'DaybyDay', url: 'https://daybyday.today/' },

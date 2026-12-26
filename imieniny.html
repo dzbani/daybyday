@@ -6,12 +6,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Imieniny — kto dziś obchodzi imieniny? | DaybyDay</title>
-  <meta name="description" content="Sprawdź kto dziś obchodzi imieniny. Pełna lista imienin na każdy dzień roku — znaczenie imion i ciekawostki.">
+  <meta name="description" content="Sprawdź, kto dziś obchodzi imieniny. Pełna lista imienin na każdy dzień roku — znaczenie imion i ciekawostki.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://daybyday.today/imieniny.html">
   <meta property="og:title" content="Imieniny — kto dziś obchodzi imieniny?">
   <meta property="og:site_name" content="DaybyDay">
-  <meta property="og:description" content="Pełna lista imienin na każdy dzień roku. Sprawdź czyje imieniny są dzisiaj!">
+  <meta property="og:description" content="Pełna lista imienin na każdy dzień roku. Sprawdź, czyje imieniny są dzisiaj!">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://daybyday.today/og-image-v5.png">
   <meta property="og:url" content="https://daybyday.today/imieniny.html">
@@ -792,7 +792,8 @@ function nameSlug(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
 (function renderTodayHero(){
   const DAY_NOM=['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
   const params = new URLSearchParams(location.search);
-  const isCustom = params.has('d') && params.has('m');
+  const pm = parseInt(params.get('m'), 10), pd = parseInt(params.get('d'), 10);
+  const isCustom = pm >= 1 && pm <= 12 && pd >= 1 && pd <= new Date(2028, pm, 0).getDate();
   const hM = isCustom ? parseInt(params.get('m')) : TODAY_M;
   const hD = isCustom ? parseInt(params.get('d')) : TODAY_D;
   const hY = isCustom ? parseInt(params.get('y')||TODAY.getFullYear()) : TODAY.getFullYear();
@@ -1024,8 +1025,8 @@ const NAME_DB = {
   'marek': { gender: 'M', patron: 'Święty Marek Ewangelista, autor najkrótszej Ewangelii (25 kwietnia)' },
   'mikolaj': { gender: 'M', patron: 'Święty Mikołaj, biskup Miry (ur. ok. 270 r.), patron dzieci, kupców i podróżników (6 grudnia)' },
   'oliwia': { gender: 'K', patron: 'Święta Oliwia z Brescii, męczennica (5 marca); Oliwa z Palermo' },
-  'wit': { gender: 'M', patron: 'Święty Wit (Vitus), męczennik (zm. ok. 303), patron epilepsji (15 czerwca)' },
-  'witold': { gender: 'M', patron: 'Święty Witold (15 czerwca)' },
+  'wit': { gender: 'M', patron: 'Święty Wit (Vitus), męczennik (zm. ok. 303), patron chorych na padaczkę (15 czerwca)' },
+  'witold': { gender: 'M', patron: 'Brak powszechnie czczonego świętego o tym imieniu; imieniny 15 czerwca przypadają razem ze wspomnieniem św. Wita' },
   'bernard': { gender: 'M', patron: 'Święty Bernard z Clairvaux, doktor Kościoła (zm. 1153), 20 sierpnia' },
   'angelina': { gender: 'K', patron: 'Błogosławiona Angelina z Serbii (15 czerwca)' },
   'jozef': { gender: 'M', patron: 'Święty Józef, Oblubieniec Maryi, patron rodziny i rzemieślników (19 marca)' },
@@ -1167,7 +1168,7 @@ const NAME_DB = {
   'zenon': { gender: 'M', patron: 'Święty Zenon z Werony, biskup i wyznawca (12 kwietnia)' },
   'zygmunt': { gender: 'M', patron: 'Święty Zygmunt, król Burgundii i męczennik (2 maja)' },
   'adrian': { gender: 'M', patron: 'Święty Adrian, oficer rzymski nawrócony przez chrześcijańskich więźniów, męczennik (8 września)' },
-  'adriana': { gender: 'K', patron: 'Święta Adriana (8 września)' },
+  'adriana': { gender: 'K', patron: 'Święty Adrian (8 września) jako patron imienia' },
   'angelika': { gender: 'K', patron: 'Święta Angela Merici (27 stycznia)' },
   'amanda': { gender: 'K', patron: 'Brak ogólnie uznanego świętego patrona; imię celebrowane 6 lutego' },
   'jozefina': { gender: 'K', patron: 'Święta Józefina Bakhita (8 lutego)' },
@@ -1194,9 +1195,9 @@ const NAME_DB = {
   'herman': { gender: 'M', patron: 'Święty Herman Józef (7 kwietnia)' },
   'alojzy': { gender: 'M', patron: 'Święty Alojzy Gonzaga (21 czerwca), patron młodzieży i studentów' },
   'paulin': { gender: 'M', patron: 'Święty Paulin z Noli (22 czerwca)' },
-  'brunon': { gender: 'M', patron: 'Święty Bruno z Kwerfurtu (19 czerwca), Święty Bruno założyciel kartuzów (6 października)' },
+  'brunon': { gender: 'M', patron: 'Święty Brunon z Kwerfurtu (12 lipca), Święty Bruno, założyciel kartuzów (6 października)' },
   'bonawentura': { gender: 'M', patron: 'Święty Bonawentura, doktor Kościoła, kardynał (15 lipca)' },
-  'celestyna': { gender: 'K', patron: 'Święta Celestyna (2 marca)' },
+  'celestyna': { gender: 'K', patron: 'Błogosławiona Celestyna od Matki Bożej (Marianna Donati, 1848–1925), założycielka zgromadzenia zakonnego (18 marca)' },
   'alfons': { gender: 'M', patron: 'Święty Alfons Maria de Liguori, doktor Kościoła (1 sierpnia)' },
   'idzi': { gender: 'M', patron: 'Święty Idzi, pustelnik (1 września), jeden z Czternastu Świętych Wspomożycieli' },
   'regina': { gender: 'K', patron: 'Święta Regina, dziewica i męczennica (7 września)' },
@@ -1211,14 +1212,14 @@ const NAME_DB = {
   'damazy': { gender: 'M', patron: 'Święty Damazy I, papież (11 grudnia)' },
   'adelaida': { gender: 'K', patron: 'Święta Adelajda, cesarzowa (16 grudnia)' },
   'marceli': { gender: 'M', patron: 'Święty Marceli I, papież i męczennik (16 stycznia)' },
-  'alfreda': { gender: 'K', patron: 'Święty Alfred Wielki (26 października) jako patron imienia' },
+  'alfreda': { gender: 'K', patron: 'Alfred Wielki, król Wessexu (wspominany w Kościele anglikańskim 26 października), jako patron imienia' },
   'arnold': { gender: 'M', patron: 'Święty Arnold z Soissons (14 sierpnia); Święty Arnold Janssen (15 stycznia)' },
   'mariusz': { gender: 'M', patron: 'Święty Mariusz, żołnierz i męczennik (19 stycznia)' },
   'genowefa': { gender: 'K', patron: 'Święta Genowefa, patronka Paryża (3 stycznia)' },
   'melchior': { gender: 'M', patron: 'Trzej Królowie-Magowie, wspominani 6 stycznia (Melchior, Kacper, Baltazar)' },
   'baltazar': { gender: 'M', patron: 'Według tradycji jeden z Trzech Króli (Mędrców ze Wschodu), wspominanych 6 stycznia' },
   'marcelin': { gender: 'M', patron: 'Święci Marcelin i Piotr, męczennicy (2 czerwca)' },
-  'berenika': { gender: 'K', patron: 'Święta Berenika, wdowa otarła oblicze Chrystusa (4 lutego)' },
+  'berenika': { gender: 'K', patron: 'Święta Berenika, dziewica i męczennica z Antiochii Syryjskiej (14 kwietnia)' },
   'walburga': { gender: 'K', patron: 'Święta Walburga, opatka (25 lutego / 1 maja)' },
   'gaudenty': { gender: 'M', patron: 'Święty Gaudenty, pierwszy arcybiskup Gniezna (w archidiecezji gnieźnieńskiej 14 października)' },
   'ildefons': { gender: 'M', patron: 'Święty Ildefons, arcybiskup Toledo (23 stycznia)' },
@@ -1238,7 +1239,7 @@ const NAME_DB = {
   'hildegarda': { gender: 'K', patron: 'Święta Hildegarda z Bingen, doktorka Kościoła (17 września)' },
   'bernadeta': { gender: 'K', patron: 'Święta Bernadeta Soubirous z Lourdes (18 lutego)' },
   'kornelia': { gender: 'K', patron: 'Święty Korneliusz, papież (16 września)' },
-  'izolda': { gender: 'K', patron: 'Brak jednoznacznego świętego; imię celebrowane 5 maja' },
+  'izolda': { gender: 'K', patron: 'Brak ogólnie uznanego świętego patrona' },
   'julianna': { gender: 'K', patron: 'Święta Julianna z Falconieri (19 czerwca)' },
   'florentyna': { gender: 'K', patron: 'Święta Florentyna, siostra Leandra i Izydora z Sewilli (20 czerwca)' },
   'anatol': { gender: 'M', patron: 'Święty Anatol, patriarcha Konstantynopola (3 lipca)' },
@@ -1258,7 +1259,7 @@ const NAME_DB = {
   'albin': { gender: 'M', patron: 'Święty Albin z Angers (1 marca)' },
   'jordan': { gender: 'M', patron: 'Błogosławiony Jordan z Saksonii (13 lutego)' },
   'eliza': { gender: 'K', patron: 'Święta Elżbieta Węgierska (17 listopada)' },
-  'bogna': { gender: 'K', patron: 'Święta Bogna / Benigny (1 listopada)' },
+  'bogna': { gender: 'K', patron: 'Brak ogólnie uznanego świętego patrona' },
   'sylwana': { gender: 'K', patron: 'Brak własnej świętej patronki' },
   'faustyna': { gender: 'K', patron: 'Święta Faustyna Kowalska, apostołka Bożego Miłosierdzia (5 października)' },
   'ilona': { gender: 'K', patron: 'Święta Helena, matka Konstantyna Wielkiego (18 sierpnia)' },
@@ -1300,7 +1301,7 @@ const NAME_DB = {
   'janina': { gender: 'K', patron: 'Święta Joanna d\'Arc — imię celebrowane 6 kwietnia i 24 maja' },
   'julian': { gender: 'M', patron: 'Święty Julian Gościnny, patron podróżników i hotelarzy (12 lutego)' },
   'kunegunda': { gender: 'K', patron: 'Święta Kunigunda (Kinga), księżna krakowska i patronka górników (24 lipca)' },
-  'leszek': { gender: 'M', patron: 'Brak ogólnie uznanego świętego patrona; imię celebrowane 7 czerwca' },
+  'leszek': { gender: 'M', patron: 'Brak ogólnie uznanego świętego patrona' },
   'marcela': { gender: 'K', patron: 'Święta Marcela z Rzymu, wdowa i ascetka (31 stycznia)' },
   'maurycy': { gender: 'M', patron: 'Święty Maurycy, żołnierz i męczennik, patron wojska (22 września)' },
   'michalina': { gender: 'K', patron: 'Błogosławiona Michalina z Pesaro, tercjarka franciszkańska (ok. 1300–1356)' },
@@ -1454,7 +1455,7 @@ function buildTrendNarrative(name, vals, years) {
     const whole = Math.floor(multiplier), rest = multiplier - whole;
     const growthText = multiplier >= 3 ? (rest === 0 ? `${whole}-krotny` : rest < 0.5 ? `ponad ${whole}-krotny` : `niemal ${whole + 1}-krotny`) : `o ${pct}%`;
     const zaledwie = val2000 < 500 ? 'zaledwie ' : '';
-    sentence = `Popularność imienia <strong>${name}</strong> gwałtownie wzrosła w ciągu ostatnich ${lastYear - 2000} lat — z ${zaledwie}${fmt(val2000)} ${trendOdmiana(val2000)} w 2000 roku do ${fmt(val2024)} ${trendOdmiana(val2024)} w ${lastYear} roku (wzrost ${growthText}).`;
+    sentence = `Popularność imienia <strong>${name}</strong> gwałtownie wzrosła w ciągu ostatnich ${lastYear - 2000} lat — w 2000 roku nadano je ${zaledwie}${fmt(val2000)} ${trendOdmiana(val2000)}, a w ${lastYear} roku ${fmt(val2024)} ${trendOdmiana(val2024)} (wzrost ${growthText}).`;
   } else if (val2000 >= 3 && pct !== null && pct >= 30) {
     sentence = `Imię <strong>${name}</strong> zyskuje na popularności — w 2000 roku nadano je ${fmt(val2000)} ${trendOdmiana(val2000)}, a w ${lastYear} roku już ${fmt(val2024)} ${trendOdmiana(val2024)}.`;
   } else if (val2000 === 0) {
@@ -1474,7 +1475,10 @@ function buildTrendNarrative(name, vals, years) {
   return sentence;
 }
 
+let lastMatchedName = '';
+
 function doSearch(val) {
+  lastMatchedName = '';
   const keyRaw = val.toLowerCase();
   const keyAscii = normalize(val);
 
@@ -1503,12 +1507,15 @@ function doSearch(val) {
 
   notFound.style.display = 'none';
 
-  const r = found[0];
+  let r = found[0];
   const mainDateStr = `${r.d} ${MONTH_NAMES_GEN[r.m]}`;
   const matchedName = r.names.find(n => n.toLowerCase() === keyRaw || normalize(n) === keyAscii) || r.names.find(n =>
     n.toLowerCase().startsWith(keyRaw) ||
     normalize(n).startsWith(keyAscii)
   ) || r.names[0];
+  // tylko daty dopasowanego imienia (wpisane „an” nie może mieszać dat różnych imion)
+  found = (nameLookup[matchedName.toLowerCase()] || found).filter(e => e.names.includes(matchedName));
+  lastMatchedName = matchedName;
 
   const d = getDetails(matchedName);
   const richDesc = (typeof NAME_DESCRIPTIONS_RICH !== 'undefined') ? NAME_DESCRIPTIONS_RICH[matchedName] : null;
@@ -1553,6 +1560,9 @@ function doSearch(val) {
   // dopełniacz tylko gdy go znamy - inaczej zdanie bez imienia (nigdy „imieniny Łucja”)
   const gen = (typeof NAME_GENITIVE !== 'undefined' && NAME_GENITIVE[matchedName]) || '';
 
+  const leftVerb = minDays === 1 ? 'został'
+    : (minDays % 10 >= 2 && minDays % 10 <= 4 && (minDays % 100 < 12 || minDays % 100 > 14)) ? 'zostały' : 'zostało';
+
   // Popularity from PESEL
   const peselCount = (typeof NAME_POPULARITY !== 'undefined') ? (NAME_POPULARITY[matchedName] || 0) : 0;
   const nameRank = getNameRank(matchedName);
@@ -1573,7 +1583,7 @@ function doSearch(val) {
     <div style="padding:.25rem 0">
       <div class="result-name" style="margin-bottom:1.25rem">${matchedName}</div>
       <p style="font-size:.9rem;line-height:1.7;margin-bottom:.75rem">
-        ${minDays === 0 ? (gen ? `Dziś są imieniny <strong>${gen}</strong>!` : `Dziś imieniny obchodzi <strong>${matchedName}</strong>!`) : `Do najbliższych imienin${gen ? ` <strong>${gen}</strong>` : ''} zostało <strong>${minDays}</strong> ${minDays===1?'dzień':'dni'}${monthsLabel}.`}
+        ${minDays === 0 ? (gen ? `Dziś są imieniny <strong>${gen}</strong>!` : `Dziś imieniny obchodzi <strong>${matchedName}</strong>!`) : `Do najbliższych imienin${gen ? ` <strong>${gen}</strong>` : ''} ${leftVerb} <strong>${minDays}</strong> ${minDays===1?'dzień':'dni'}${monthsLabel}.`}
       </p>
       <p style="font-size:.9rem;line-height:1.7;margin-bottom:.75rem">
         Daty imienin${gen ? ` ${gen}` : ''}: ${datesList}.
@@ -1644,15 +1654,15 @@ if (urlParam) {
 buildAll();
 
 // Dynamiczny tytuł i opis dla SEO
-if (urlParam) {
-  const nameCapitalized = urlParam.charAt(0).toUpperCase() + urlParam.slice(1).toLowerCase();
-  const nameGenitive = (typeof NAME_GENITIVE !== 'undefined' && NAME_GENITIVE[nameCapitalized]) || nameCapitalized;
+if (urlParam && lastMatchedName) {
+  const shownName = lastMatchedName;
+  const shownGen = (typeof NAME_GENITIVE !== 'undefined' && NAME_GENITIVE[shownName]) || '';
   setTimeout(function(){
-    document.title = `Imieniny ${nameCapitalized} — kiedy są imieniny ${nameGenitive}? | DaybyDay`;
+    document.title = shownGen ? `Imieniny ${shownName} — kiedy są imieniny ${shownGen}? | DaybyDay` : `Imieniny ${shownName} — daty | DaybyDay`;
     const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) descMeta.setAttribute('content', `Kiedy są imieniny ${nameGenitive}? Sprawdź datę imienin, znaczenie imienia i historię dla ${nameGenitive}.`);
+    if (descMeta) descMeta.setAttribute('content', shownGen ? `Kiedy są imieniny ${shownGen}? Sprawdź daty imienin oraz znaczenie i historię imienia.` : `Imieniny ${shownName}: daty, znaczenie i historia imienia.`);
     const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', `Imieniny ${nameCapitalized} | DaybyDay`);
+    if (ogTitle) ogTitle.setAttribute('content', `Imieniny ${shownName} | DaybyDay`);
   }, 100);
 }
 
