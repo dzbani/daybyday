@@ -233,7 +233,7 @@
     <div class="wk-range" id="wkRange"></div>
     <div class="wk-stats">
       <div class="wk-stat"><div class="wk-stat-v" id="wkDoy">—</div><div class="wk-stat-l">dzień roku</div></div>
-      <div class="wk-stat"><div class="wk-stat-v" id="wkLeft">—</div><div class="wk-stat-l">dni do końca roku</div></div>
+      <div class="wk-stat"><div class="wk-stat-v" id="wkLeft">—</div><div class="wk-stat-l" id="wkLeftLabel">dni do końca roku</div></div>
       <div class="wk-stat"><div class="wk-stat-v" id="wkWeeks">—</div><div class="wk-stat-l" id="wkWeeksLabel">tygodni w roku</div></div>
     </div>
     <noscript><p class="wk-range">Do wyliczenia numeru tygodnia potrzebny jest JavaScript.</p></noscript>
@@ -364,7 +364,9 @@
     $('wkRange').textContent = 'od ' + fmt(info.monday, crossYear || fromDn(info.monday).y !== y) + ' do ' + fmt(info.monday + 6, true) + (info.year !== y ? ' (tydzień ' + info.week + ' roku ' + info.year + ')' : '');
     $('wkDoy').textContent = dayOfYear(n);
     const total = isLeap(y) ? 366 : 365;
-    $('wkLeft').textContent = total - dayOfYear(n);
+    const left = total - dayOfYear(n);
+    $('wkLeft').textContent = left;
+    $('wkLeftLabel').textContent = (left === 1 ? 'dzień' : 'dni') + ' do końca roku';
     const wiy = weeksInYear(info.year);
     $('wkWeeks').textContent = wiy;
     $('wkWeeksLabel').textContent = plural(wiy, 'tydzień', 'tygodnie', 'tygodni') + (info.year === y ? ' w roku ' : ' w roku ISO ') + info.year;

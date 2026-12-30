@@ -264,7 +264,7 @@ function buildPage(slug) {
     <button id="themeToggle" onclick="var d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);localStorage.setItem('dbd-theme',t);" aria-label="Przełącz tryb ciemny/jasny" title="Tryb ciemny/jasny"></button>
   </nav>
   ${breadcrumbHtml}
-  <h1>${esc(h.name)} ${iconOf(slug, h)}</h1>
+  <h1${/\S{16}/.test(h.name) ? ' style="overflow-wrap:anywhere;hyphens:auto"' : ''}>${esc(h.name)} ${iconOf(slug, h)}</h1>
   <p class="date">${esc(h.date)}</p>
   <div class="info">
     <div><b>Pochodzenie</b>${esc(h.origin || '')}</div>

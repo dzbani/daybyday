@@ -205,7 +205,7 @@
 <div class="page">
   <div class="page-label">Astronomia</div>
   <h1 class="page-title">Fazy Księżyca</h1>
-  <p class="page-sub">Kalendarz faz księżyca na lata 2026–2032 — pełnie, nowie i kwadry dla Polski. Czasy podano w czasie polskim (CET/CEST).</p>
+  <p class="page-sub">Kalendarz faz Księżyca na lata 2026–2032 — pełnie, nowie i kwadry dla Polski. Czasy podano w czasie polskim (CET/CEST).</p>
   <p class="page-sub" style="margin-top:-1.2rem">Księżyc dzień po dniu (oświetlenie, wschody i zachody): <a href="/kalendarz-ksiezycowy/" style="color:var(--text)">kalendarz księżycowy 2026–2032</a>.</p>
 
   <div class="moon-visual">
@@ -216,7 +216,7 @@
     </div>
     <div class="moon-details" id="moonDetails" style="grid-template-columns:repeat(3,1fr)">
       <div class="moon-detail"><div class="moon-detail-num" id="mdIlum">—</div><div class="moon-detail-label">Oświetlenie</div></div>
-      <div class="moon-detail"><div class="moon-detail-num" id="mdAge">—</div><div class="moon-detail-label">Wiek księżyca</div></div>
+      <div class="moon-detail"><div class="moon-detail-num" id="mdAge">—</div><div class="moon-detail-label">Wiek Księżyca</div></div>
       <div class="moon-detail"><div class="moon-detail-num" id="mdRise">—</div><div class="moon-detail-label">Wschód 🌙</div></div>
       <div class="moon-detail"><div class="moon-detail-num" id="mdTransit">—</div><div class="moon-detail-label">Kulminacja</div></div>
       <div class="moon-detail"><div class="moon-detail-num" id="mdSet">—</div><div class="moon-detail-label">Zachód 🌙</div></div>
@@ -679,7 +679,8 @@
     document.getElementById('moonPhaseName').textContent=phase.name;
     document.getElementById('moonPhaseDate').textContent=now.getDate()+' '+PL_MON[now.getMonth()]+' '+now.getFullYear();
     document.getElementById('mdIlum').textContent=ilum+'%';
-    document.getElementById('mdAge').textContent=Math.floor(getMoonAgeSinceNew(now))+' dni';
+    const ageDays=Math.floor(getMoonAgeSinceNew(now));
+    document.getElementById('mdAge').textContent=ageDays+(ageDays===1?' dzień':' dni');
     document.getElementById('mdRise').textContent=rs.rise;
     document.getElementById('mdTransit').textContent=rs.transit;
     document.getElementById('mdSet').textContent=rs.set;
