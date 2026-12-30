@@ -36,7 +36,7 @@ const SWIETA_DATA_STATIC=[
   [10,3,'Dzień Mężczyzn','dzien-mezczyzn','nieoficjalne'],
   [11,3,'Dzień Sołtysa','dzien-soltysa','branzowe'],
   [15,3,'Światowy Dzień Praw Konsumenta','dzien-praw-konsumenta','miedzynarodowe'],
-  [19,3,'Dzień Przedsiębiorcy i Patrona Rzemieślników','dzien-przedsiebiorcy','branzowe'],
+  [19,3,'Św. Józefa, patrona rzemieślników','dzien-przedsiebiorcy','branzowe'],
   [21,3,'Dzień Wagarowicza / Pierwszy Dzień Wiosny','dzien-wiosny','nieoficjalne'],
   [21,3,'Topienie Marzanny','topienie-marzanny','nieoficjalne'],
   [21,3,'Międzynarodowy Dzień Lasów','dzien-lasow','miedzynarodowe'],
@@ -98,9 +98,8 @@ const SWIETA_DATA_STATIC=[
   [27,6,'Światowy Dzień Rybołówstwa','dzien-rybolowstwa','branzowe'],
   [29,6,'Dzień Ratownika WOPR','dzien-ratownika-wopr','branzowe'],
   [29,6,'Dzień Rybaka','dzien-rybaka','branzowe'],
+  [29,6,'Dzień Morza','dzien-morza','nieoficjalne'],
   [1,7,'Dzień Sejmu Polskiego','dzien-sejmu-polskiego','panstwowe'],
-  [1,7,'Światowy Dzień Architektury','dzien-architekta','branzowe'],
-  [1,7,'Dzień Morza','dzien-morza','nieoficjalne'],
   [6,7,'Dzień Radcy Prawnego','dzien-radcy-prawnego','branzowe'],
   [11,7,'Narodowy Dzień Pamięci o Polakach – Ofiarach Ludobójstwa dokonanego przez OUN i UPA','dzien-pamieci-ofiar-ludobojstwa-wolyn','panstwowe'],
   [12,7,'Dzień Walki i Męczeństwa Wsi Polskiej','dzien-walki-i-meczenstwa-wsi-polskiej','panstwowe'],
@@ -213,6 +212,7 @@ const SWIETA_DATA_MOVABLE=[
   // Ruchome wg reguły "n-ty dzień tygodnia miesiąca" (offset null, 5. element = reguła: m, wd 0=niedziela..6=sobota,
   // n 1-4 albo -1 = ostatni; albo doy = n-ty dzień roku). Wcześniej stałe daty z 2026 w SWIETA_DATA_STATIC (27.09.2026: audyt świąt ruchomych).
   [null,'Światowy Dzień Lekarzy Weterynarii','dzien-weterynarii','branzowe',{m:4,wd:6,n:-1}],
+  [null,'Światowy Dzień Architektury','dzien-architekta','branzowe',{m:10,wd:1,n:1}],
   [null,'Dzień Chemika','dzien-chemika','branzowe',{m:6,wd:0,n:1}],
   [null,'Dzień Programisty','dzien-programisty','branzowe',{doy:256}],
 ];

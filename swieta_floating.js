@@ -15,6 +15,8 @@
 // dzień tygodnia od dnia "from", np. niedziela 13-19 listopada).
 const SWIETA_FLOATING=[
   // 30.12.2026: 256. dzien roku (13 IX, w latach przestepnych 12 IX); pole doy
+  // 30.12.2026: UIA od 1996 r. obchodzi go w pierwszy poniedzialek pazdziernika
+  {slug:'dzien-architekta',names:['Światowy Dzień Architektury'],m:10,wd:1,n:1},
   {slug:'dzien-programisty',names:['Dzień Programisty'],doy:256},
   {slug:"dzien-weterynarii",names:["Światowy Dzień Lekarzy Weterynarii"],m:4,wd:6,n:-1},
   {slug:"dzien-chemika",names:["Dzień Chemika"],m:6,wd:0,n:1},

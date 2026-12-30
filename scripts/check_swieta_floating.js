@@ -62,7 +62,7 @@ const isFixedDate = t => { const x = t.trim().split(/[  ]+/); return x.length =
 // Stałe daty (ustawa / uchwała ONZ / tradycja branżowa), w których tekst wspomina regułę tylko historycznie
 // albo dla innego kraju - zweryfikowane ręcznie 27.09.2026.
 const KNOWN_FIXED = new Set([
-  'dzien-matki', 'dzien-ojca', 'dzien-handlowca', 'dzien-kolejarza', 'dzien-metalowca', 'dzien-architekta',
+  'dzien-matki', 'dzien-ojca', 'dzien-handlowca', 'dzien-kolejarza', 'dzien-metalowca',
   'dzien-drukarza', 'dzien-energetyka', 'dzien-pokoju', 'swiatowy-dzien-jablka', 'swiatowy-dzien-ptakow', 'swiatowy-dzien-serca',
   'miedzynarodowy-dzien-ograniczania-skutkow-katastrof', 'swiatowy-dzien-drzewa',
   // 11.12.2026: tekst wspomina inne święto o ruchomej dacie (Dni Morza kończone w ostatnią niedzielę czerwca;
