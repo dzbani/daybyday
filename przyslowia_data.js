@@ -1,6 +1,6 @@
 const PROVERBS = {
   1: [
-    { d:1,   names:'Mieczysława',                            p:['Jak styczeń mroźny, rok będzie płodny.','Jak Nowy Rok, tak cały rok.','Jaki Nowy Rok, taki cały rok.'] },
+    { d:1,   names:'Mieczysława',                            p:['Jak Nowy Rok, tak cały rok.','Jaki Nowy Rok, taki cały rok.'] },
     { d:2,   names:'Bazyli, Grzegorz',                       p:['Gdy Makary pogodny, cały styczeń chłodny.','Gdy w styczniu woda huczy, to na wiosnę mróz dokuczy.'] },
     { d:3,   names:'Genowefa, Daniel',                       p:['Gdy w styczniu mrozy i śniegi, będą stodoły po brzegi, gdy styczeń mrozów nie daje, prowadzi nieurodzaje.','Od Genowefy listopad swój bierze początek.'] },
     { d:4,   names:'Tytus, Aniela',                          p:['Gdy w Eugeniego lód albo woda, taka i lipcowa pokaże się pogoda.','Kiedy styczeń najmroźniejszy, wtedy roczek najpłodniejszy.'] },
@@ -119,7 +119,7 @@ const PROVERBS = {
     { d:20,  names:'Agnieszka, Czesław',                     p:['W kwietniu kwiatek — to gagatek, ale w maju przebierają.'] },
     { d:21,  names:'Anzelm, Feliks',                         p:['Gdy kwiecień chmurny, a maj z wiatrami, rok żyzny przed nami.'] },
     { d:22,  names:'Łukasz, Kaja',                           p:['W kwietniu po brzegach lody niosą jęczmienia urody.'] },
-    { d:23,  names:'Wojciech',                               p:['Kiedy grzmi na Wojciecha, rośnie w polu pociecha.','Grzmot w świętego Wojciecha, to chłopięca uciecha.','Ile dni przed św. Wojciechem kukułka się odezwie albo żaba zaskrzeczy, tyle dni po św. Wojciechu będzie zimno.'] },
+    { d:23,  names:'Wojciech',                               p:['Kiedy grzmi na świętego Wojciecha, rośnie rolnikom pociecha.','Grzmot w świętego Wojciecha, to chłopięca uciecha.','Ile dni przed św. Wojciechem kukułka się odezwie albo żaba zaskrzeczy, tyle dni po św. Wojciechu będzie zimno.'] },
     { d:24,  names:'Horacy, Jerzy',                          p:['Na święty Jerzy rosa, nie trzeba koniom owsa.','W kwietniu posusza, nic się na polach nie rusza.'] },
     { d:25,  names:'Marek, Jarosław',                        p:['Jak Marek przypieka, chłop jeszcze ponarzeka.','Deszcz w Marka, ziemia w lecie jak skwarka.'] },
     { d:26,  names:'Marzena',                                p:['W kwietniu łagodne kwiatki, w grudniu śnieżne płatki.'] },
