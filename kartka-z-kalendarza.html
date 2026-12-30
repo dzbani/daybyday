@@ -350,7 +350,13 @@ function fmtTime(h) {
 }
 
 function dayOfYear(d) {
-  return Math.round((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  // same daty w UTC: godzina i czas letni nie mogą przesunąć numeru dnia
+  return (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000;
+}
+
+// „dziś” według zegara użytkownika (toISOString dałoby po północy wczorajszą datę z UTC)
+function localISO(d = new Date()) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
 // Numer tygodnia wg ISO 8601 (tydzień 1 = tydzień zawierający pierwszy czwartek roku, tygodnie
@@ -453,8 +459,8 @@ function renderDay(dateStr) {
   // Update nav buttons
   const prev = new Date(date); prev.setDate(prev.getDate() - 1);
   const next = new Date(date); next.setDate(next.getDate() + 1);
-  document.getElementById('prevBtn').onclick = () => navigate(prev.toISOString().slice(0,10));
-  document.getElementById('nextBtn').onclick = () => navigate(next.toISOString().slice(0,10));
+  document.getElementById('prevBtn').onclick = () => navigate(localISO(prev));
+  document.getElementById('nextBtn').onclick = () => navigate(localISO(next));
 }
 
 function navigate(dateStr) {
@@ -463,7 +469,7 @@ function navigate(dateStr) {
 }
 
 function goToday() {
-  const today = new Date().toISOString().slice(0,10);
+  const today = localISO();
   navigate(today);
 }
 
@@ -477,7 +483,7 @@ if (urlDate) {
   document.getElementById('datePicker').value = urlDate;
   renderDay(urlDate);
 } else {
-  const today = new Date().toISOString().slice(0,10);
+  const today = localISO();
   document.getElementById('datePicker').value = today;
   renderDay(today);
 }
@@ -485,11 +491,11 @@ if (urlDate) {
 // ── Auto-odświeżenie po zmianie daty (karta zostawiona otwarta na noc) ────────
 (function(){
   if (urlDate) return; // otwarte z konkretną datą w URL — nie przeszkadzaj
-  const loadedDayISO = new Date().toISOString().slice(0,10);
+  const loadedDayISO = localISO();
   function checkDate(){
     const picker = document.getElementById('datePicker').value;
     if (picker !== loadedDayISO) return; // użytkownik odnawigował na inny dzień — nie przeszkadzaj
-    if (new Date().toISOString().slice(0,10) !== loadedDayISO) location.reload();
+    if (localISO() !== loadedDayISO) location.reload();
   }
   setInterval(checkDate,60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkDate(); });
