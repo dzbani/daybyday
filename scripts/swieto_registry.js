@@ -42,6 +42,11 @@ const NAME_ALIASES = {
   'Międzynarodowy Dzień Sprzeciwu Wobec Tam': 'miedzynarodowy-dzien-dzialan-na-rzecz-rzek',
   // te same realne swieta, opisane w bogatej bazie HOLIDAYS_DB pod pelniejsza nazwa,
   // a w liscie "nietypowych" wystepujace jeszcze raz pod krotsza/uproszczona nazwa
+  // 30.12.2026: zdublowane strony połączone (stare adresy = strony-przekierowania)
+  'Dzień Dobrych Wiadomości': 'dzien-dobrych-wiadomosci',
+  'Dzień Wolnego Oprogramowania': 'dzien-wolnego-oprogramowania',
+  'Dzień Systemów Informacji Geograficznej': 'dzien-systemow-informacji-geograficznej',
+  'Święto Młodego Wina': 'swieto-mlodego-wina',
   'Dzień Diagnosty Laboratoryjnego': 'dzien-diagnosty-laboratoryjnego',
   'Dzień Farmaceuty': 'dzien-farmaceuty',
   'Dzień Maszynisty': 'dzien-maszynisty',

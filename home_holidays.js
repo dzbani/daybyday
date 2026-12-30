@@ -577,7 +577,7 @@ const HOLIDAYS=[
 [14,6,'Międzynarodowy Dzień Kąpieli','','inne'],
 [15,6,'Dzień Wiatru','','inne'],
 [15,6,'Ogólnopolski Dzień Dogoterapii','','inne'],
-[15,6,'Światowy Dzień Praw Osób Starszych','','inne'],
+[15,6,'Światowy Dzień Świadomości Krzywdzenia Osób Starszych','','inne'],
 [16,6,'Dzień Dziecka Afrykańskiego','','ludzie'],
 [16,6,'Dzień Blooma','','inne'],
 [16,6,'Międzynarodowy Dzień Rodzinnych Przekazów Pieniężnych','','inne'],
