@@ -11,9 +11,11 @@
 // Nowe święto ruchome: dopisać wpis TUTAJ (nie dawać go w listach jako stałej daty) i ustawić
 // w swieto.html pole date na tekst reguły (np. "druga sobota czerwca (ruchoma data)").
 // Pola: slug, names (wszystkie nazwy w listach/aliasy), m + wd (0=niedziela..6=sobota) + n
-// (1-4 albo -1 = ostatni), albo easter (dni od Wielkanocy), albo m + wd + from (pierwszy taki
+// (1-4 albo -1 = ostatni), albo doy (n-ty dzień roku), albo easter (dni od Wielkanocy), albo m + wd + from (pierwszy taki
 // dzień tygodnia od dnia "from", np. niedziela 13-19 listopada).
 const SWIETA_FLOATING=[
+  // 30.12.2026: 256. dzien roku (13 IX, w latach przestepnych 12 IX); pole doy
+  {slug:'dzien-programisty',names:['Dzień Programisty'],doy:256},
   {slug:"dzien-weterynarii",names:["Światowy Dzień Lekarzy Weterynarii"],m:4,wd:6,n:-1},
   {slug:"dzien-chemika",names:["Dzień Chemika"],m:6,wd:0,n:1},
   {slug:"swiatowy-dzien-sniegu",names:["Światowy Dzień Śniegu"],m:1,wd:0,n:3},
@@ -160,6 +162,7 @@ function sfEaster(y){
 // [dzień,miesiąc] reguły r w roku year
 function floatingDayFor(r,year){
   if(r.years&&r.years[year])return r.years[year].slice();
+  if(r.doy){const dt=new Date(year,0,r.doy);return [dt.getDate(),dt.getMonth()+1];}
   if(r.easter!==undefined){const dt=new Date(sfEaster(year).getTime()+r.easter*86400000);return [dt.getDate(),dt.getMonth()+1];}
   if(r.from){const first=new Date(year,r.m-1,r.from);return [r.from+(r.wd-first.getDay()+7)%7,r.m];}
   if(r.n>0){const first=new Date(year,r.m-1,1);return [1+(r.wd-first.getDay()+7)%7+(r.n-1)*7,r.m];}
@@ -189,6 +192,7 @@ function floatingNamesOn(year,m,d){
 function floatingRuleText(r){
   const MG=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
   const WDN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+  if(r.doy)return r.doy+'. dzień roku (ruchoma data)';
   if(r.years)return 'zwykle ostatnia '+WDN[r.wd]+' '+MG[r.m-1]+', termin ustala co roku organizator (ruchoma data)';
   if(r.easter!==undefined)return r.easter===42?'niedziela przed Zesłaniem Ducha Świętego (ruchoma data)':r.easter===14?'niedziela dwa tygodnie po Wielkanocy (ruchoma data)':'ruchoma data (zależna od Wielkanocy)';
   if(r.from)return WDN[r.wd]+' między '+r.from+' a '+(r.from+6)+' '+MG[r.m-1]+' (ruchoma data)';

@@ -5,13 +5,13 @@
   <script src="/consent.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Święta i dni wolne 2026–2032 — kalendarz świąt | DaybyDay</title>
-  <meta name="description" content="Kompletny kalendarz świąt i dni wolnych od pracy w Polsce na lata 2026–2032. Sprawdź kiedy wypada Wielkanoc, Boże Ciało, Boże Narodzenie i inne święta.">
+  <title>Święta i dni wolne 2027–2033 — kalendarz świąt | DaybyDay</title>
+  <meta name="description" content="Kompletny kalendarz świąt i dni wolnych od pracy w Polsce na lata 2027–2033. Sprawdź kiedy wypada Wielkanoc, Boże Ciało, Boże Narodzenie i inne święta.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://daybyday.today/swieta.html">
-  <meta property="og:title" content="Święta i dni wolne 2026–2032 — kalendarz świąt w Polsce">
+  <meta property="og:title" content="Święta i dni wolne 2027–2033 — kalendarz świąt w Polsce">
   <meta property="og:site_name" content="DaybyDay">
-  <meta property="og:description" content="Kompletny kalendarz świąt i dni wolnych w Polsce na lata 2026–2032: święta państwowe, kościelne i okolicznościowe.">
+  <meta property="og:description" content="Kompletny kalendarz świąt i dni wolnych w Polsce na lata 2027–2033: święta państwowe, kościelne i okolicznościowe.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://daybyday.today/og-image-v5.png">
   <meta property="og:url" content="https://daybyday.today/swieta.html">
@@ -53,7 +53,7 @@
     .holiday-row.today-row { border-color:var(--text); }
     .holiday-date { min-width:60px; font-size:.78rem; font-weight:600; color:var(--muted); flex-shrink:0; }
     .holiday-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-    .holiday-name { font-size:.9rem; font-weight:500; flex:1; }
+    .holiday-name { font-size:.9rem; font-weight:500; flex:1; min-width:0; overflow-wrap:anywhere; }
     .holiday-arrow { font-size:.85rem; color:var(--muted); flex-shrink:0; transition:transform .15s; }
     .holiday-row:hover .holiday-arrow { transform:translateX(3px); color:var(--text); }
     .holiday-type { font-size:.7rem; font-weight:500; padding:.2rem .6rem; border-radius:60px; white-space:nowrap; }
@@ -305,8 +305,8 @@
   const thisYear=new Date().getFullYear();
   let currentData=SWIETA_DATA;
 
-  // Przyciski lat generowane dynamicznie (biezacy rok + 6 kolejnych = 2026-2032 w 2026 r.), zamiast sztywnej
-  // listy lat w HTML - unika ponownego "zamrozenia" wyboru roku. Zakres w <title>/opisie (2026–2032) trzeba
+  // Przyciski lat generowane dynamicznie (biezacy rok + 6 kolejnych = 2027-2033 w 2027 r.), zamiast sztywnej
+  // listy lat w HTML - unika ponownego "zamrozenia" wyboru roku. Zakres w <title>/opisie (2027–2033) trzeba
   // przesuwac recznie raz w roku (patrz CLAUDE.md).
   (function renderYearButtons(){
     const nav=document.getElementById('swietaYearNav');

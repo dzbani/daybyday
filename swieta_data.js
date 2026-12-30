@@ -123,7 +123,6 @@ const SWIETA_DATA_STATIC=[
   [10,9,'Narodowy Dzień Polskich Dzieci Wojny','dzien-polskich-dzieci-wojny','panstwowe'],
   [11,9,'Rocznica zamachów z 11 września 2001 roku','rocznica-11-wrzesnia','historyczne'],
   [12,9,'Rocznica bitwy pod Wiedniem (1683)','rocznica-bitwy-pod-wiedniem','historyczne'],
-  [13,9,'Dzień Programisty','dzien-programisty','branzowe'],
   [16,9,'Europejski Dzień Maszynisty Kolejowego','dzien-maszynisty','branzowe'],
   [17,9,'Rocznica agresji ZSRR na Polskę (17 września 1939)','dzien-historii','historyczne'],
   [20,9,'Ogólnopolski Dzień Przedszkolaka','dzien-przedszkolaka','nieoficjalne'],
@@ -212,14 +211,19 @@ const SWIETA_DATA_MOVABLE=[
   [56,'Uroczystość Trójcy Przenajświętszej','trojca-swiety','koscielne'],
   [60,'Boże Ciało (Uroczystość Najświętszego Ciała i Krwi Chrystusa)','boze-cialo','koscielne'],
   // Ruchome wg reguły "n-ty dzień tygodnia miesiąca" (offset null, 5. element = reguła: m, wd 0=niedziela..6=sobota,
-  // n 1-4 albo -1 = ostatni). Wcześniej stałe daty z 2026 w SWIETA_DATA_STATIC (27.09.2026: audyt świąt ruchomych).
+  // n 1-4 albo -1 = ostatni; albo doy = n-ty dzień roku). Wcześniej stałe daty z 2026 w SWIETA_DATA_STATIC (27.09.2026: audyt świąt ruchomych).
   [null,'Światowy Dzień Lekarzy Weterynarii','dzien-weterynarii','branzowe',{m:4,wd:6,n:-1}],
   [null,'Dzień Chemika','dzien-chemika','branzowe',{m:6,wd:0,n:1}],
+  [null,'Dzień Programisty','dzien-programisty','branzowe',{doy:256}],
 ];
 
 function computeMovableSwieta(year){
   const easter = swietaDataEasterSunday(year);
   return SWIETA_DATA_MOVABLE.map(([offset,name,slug,type,rule])=>{
+    if (rule && rule.doy) {
+      const d = new Date(year, 0, rule.doy);
+      return [d.getDate(), d.getMonth()+1, name, slug, type];
+    }
     if (rule) {
       const first = new Date(year, rule.m-1, 1), last = new Date(year, rule.m, 0);
       const day = rule.n > 0 ? 1+(rule.wd-first.getDay()+7)%7+(rule.n-1)*7 : last.getDate()-(last.getDay()-rule.wd+7)%7;

@@ -81,6 +81,7 @@ for (const r of ctx.R) {
     const [d, m] = ctx.dayFor(r, y);
     const dt = new Date(y, m - 1, d);
     if (dt.getMonth() !== m - 1) fail(`${r.slug} ${y}: dzień poza miesiącem`);
+    if (r.doy) { if (Math.round((dt - new Date(y, 0, 1)) / 864e5) + 1 !== r.doy) fail(`${r.slug} ${y}: zły dzień roku`); continue; }
     // data wymuszona dla pojedynczego roku (np. Godzina dla Ziemi, termin ustala WWF) - sprawdzamy tylko dzień tygodnia
     if (r.years && r.years[y]) { if (dt.getDay() !== r.wd) fail(`${r.slug} ${y}: zły dzień tygodnia (data wymuszona)`); continue; }
     if (r.easter === undefined && dt.getDay() !== r.wd) fail(`${r.slug} ${y}: zły dzień tygodnia`);
