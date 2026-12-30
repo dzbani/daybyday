@@ -1543,12 +1543,18 @@ function doSearch(val) {
 
   let r = found[0];
   const mainDateStr = `${r.d} ${MONTH_NAMES_GEN[r.m]}`;
-  const matchedName = r.names.find(n => n.toLowerCase() === keyRaw || normalize(n) === keyAscii) || r.names.find(n =>
+  // najpierw pisownia z polskimi znakami: „Łucjan” i „Lucjan” mają ten sam klucz bez ogonków
+  const matchedName = found.flatMap(e => e.names).find(n => n.toLowerCase() === keyRaw)
+    || r.names.find(n => normalize(n) === keyAscii) || r.names.find(n =>
     n.toLowerCase().startsWith(keyRaw) ||
     normalize(n).startsWith(keyAscii)
   ) || r.names[0];
   // tylko daty dopasowanego imienia (wpisane „an” nie może mieszać dat różnych imion)
-  found = (nameLookup[matchedName.toLowerCase()] || found).filter(e => e.names.includes(matchedName));
+  // pod kluczem bez ogonków ten sam dzień może trafić dwa razy
+  found = (nameLookup[matchedName.toLowerCase()] || found)
+    .filter((e, i, a) => e.names.includes(matchedName) && a.findIndex(x => x.m === e.m && x.d === e.d) === i)
+    .sort((a, b) => a.m - b.m || a.d - b.d);
+  r = found[0];
   lastMatchedName = matchedName;
 
   const d = getDetails(matchedName);
