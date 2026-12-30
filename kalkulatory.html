@@ -480,7 +480,7 @@
     document.getElementById('ageYears').textContent = years;
     document.getElementById('ageLabel').textContent = plN(years, 'rok', 'lata', 'lat');
     document.getElementById('ageDetail').innerHTML =
-      `${months} mies. ${days} ${plN(days, 'dzień', 'dni', 'dni')}<br><span style="font-size:.85em;opacity:.7">${totalDays.toLocaleString('pl-PL')} ${plN(totalDays, 'dzień', 'dni', 'dni')} · ${totalWeeks.toLocaleString('pl-PL')} tyg. · ${totalHours.toLocaleString('pl-PL')} godz.</span>`;
+      `${months} mies. ${days} ${plN(days, 'dzień', 'dni', 'dni')}<br><span style="font-size:.85em">${totalDays.toLocaleString('pl-PL')} ${plN(totalDays, 'dzień', 'dni', 'dni')} · ${totalWeeks.toLocaleString('pl-PL')} tyg. · ${totalHours.toLocaleString('pl-PL')} godz.</span>`;
     res.style.display = 'block';
     res.classList.add('visible');
   }
