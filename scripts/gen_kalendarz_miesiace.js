@@ -182,9 +182,12 @@ function buildPage(year, monthIdx0) {
 
   const holidaysText = holidaysInMonth.length
     ? holidaysInMonth.map(h => `${h.name} (${h.day} ${monthGen}${h.dow === 0 || h.dow === 6 ? ', ' + (h.dow === 6 ? 'sobota' : 'niedziela') : ''})`).join(', ')
-    : 'brak świąt ustawowo wolnych od pracy';
+    : 'brak';
+  // 0 → „bez świąt ustawowo wolnych od pracy”; odmiana: 1 święto · 2–4 święta · 5+ świąt (w miesiącu najwyżej 4)
+  const nHol = holidaysInMonth.length;
+  const holidayCountText = nHol === 0 ? 'bez świąt ustawowo wolnych od pracy' : nHol === 1 ? '1 święto ustawowe' : nHol < 5 ? `${nHol} święta ustawowe` : `${nHol} świąt ustawowych`;
   const title = `Kalendarz ${monthName} ${year} — dni, święta, wschody słońca | DaybyDay`;
-  const metaDesc = `Kalendarz na ${monthName.toLowerCase()} ${year}: wszystkie dni tygodnia, wschody i zachody słońca, fazy księżyca i znaki zodiaku. ${daysInMonth} dni, ${weekendCount} dni weekendowych, ${holidaysInMonth.length} ${holidaysInMonth.length === 1 ? 'święto ustawowe' : 'święta ustawowe'}.`;
+  const metaDesc = `Kalendarz na ${monthName.toLowerCase()} ${year}: wszystkie dni tygodnia, wschody i zachody słońca, fazy księżyca i znaki zodiaku. ${daysInMonth} dni, ${weekendCount} dni weekendowych, ${holidayCountText}.`;
   const pageSub = `${monthName} ${year} roku ma ${daysInMonth} dni, w tym ${weekendCount} dni weekendowych. Święta ustawowo wolne od pracy: ${holidaysText}.`;
 
   const breadcrumbItems = [

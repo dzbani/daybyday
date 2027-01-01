@@ -1227,6 +1227,13 @@ const ENTRY_FIXES = [
   { file: '10-31.json', y: 1894, re: /proces trzydziestu anarchistów/, drop: true },
   // ugoda Arafat-Husajn: Kair 27 IX 1970; "31 X" tylko na jednym blogu, "300 tys. uchodzcow" bez zrodla
   { file: '10-31.json', y: 1970, re: /Arafat podpisał ugodę/, drop: true },
+  // 1.01.2027: zgoda liczb i przecinki
+  { file: '06-08.json', y: 1943, re: /Mutsu/, sub: ['zginęło 1474 osób', 'zginęły 1474 osoby'] },
+  { file: '06-11.json', y: 1985, re: /Ha-Bonim/, sub: ['19 uczniów) zginęło', '19 uczniów) zginęły'] },
+  { file: '06-11.json', y: 1964, re: /miotacz ognia/, sub: ['samobójstwo zażywając', 'samobójstwo, zażywając'] },
+  { file: '08-23.json', y: 2014, re: /zamachów bombowych/, sub: ['42 osoby a kilkadziesiąt', '42 osoby, a kilkadziesiąt'] },
+  { file: '11-03.json', y: 2023, re: /Nepalu/, sub: ['153 osób zginęło', '153 osoby zginęły'] },
+  { file: '11-30.json', y: 2012, re: /Brazzaville/, sub: ['26 na ziemi) zginęło', '26 na ziemi) zginęły'] },
 ];
 // Wpisy dopisywane ręcznie (gdy wydarzenie trzeba przenieść na inny dzień).
 const ENTRY_ADDS = [

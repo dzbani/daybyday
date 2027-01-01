@@ -282,7 +282,7 @@
     <div class="calc-card">
       <div class="calc-title">Kiedy jest Wielkanoc?</div>
       <p class="calc-desc">Podaj rok i sprawdź datę Wielkanocy oraz innych świąt ruchomych.</p>
-      <div class="field"><label for="easterYear">Rok</label><input type="number" id="easterYear" value="2026" min="1583" max="2200" step="1"></div>
+      <div class="field"><label for="easterYear">Rok</label><input type="number" id="easterYear" value="2027" min="1583" max="2200" step="1"></div>
       <button class="calc-btn" onclick="calcEaster()">Oblicz</button>
       <p class="calc-error" id="easterError" role="alert" hidden></p>
       <div class="result-box" id="easterResult" style="display:none;">
@@ -353,6 +353,7 @@
     document.getElementById('d2').value = today;
     document.getElementById('startDate').value = today;
     document.getElementById('weekdayDate').value = today;
+    document.getElementById('easterYear').value = t.getFullYear();
   })();
 
   // <input type="date"> zwraca "YYYY-MM-DD", a new Date(str) parsuje to jako

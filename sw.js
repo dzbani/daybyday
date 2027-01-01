@@ -1,4 +1,4 @@
-﻿const CACHE = 'daybyday-v800';
+﻿const CACHE = 'daybyday-v801';
 
 const PRECACHE = [
   'fonts.css',
@@ -25,6 +25,8 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Cache API przyjmuje tylko GET — inne metody (np. POST) idą prosto do sieci, bez błędu w konsoli
+  if (e.request.method !== 'GET') return;
   const url = e.request.url;
   if (e.request.mode === 'navigate' || url.includes('api.') || url.includes('openstreetmap') || url.includes('open-meteo') || url.includes('wttr')) {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));

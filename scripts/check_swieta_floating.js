@@ -48,7 +48,7 @@ const lists = { 'index.html': listOf('home_holidays.js', 'HOLIDAYS'), 'swieta-ni
 const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 const ORD = [[/^pierwsz/, 1], [/^drug/, 2], [/^trzeci|^trzec/, 3], [/^czwart/, 4], [/^ostatni/, -1]];
 const WD = [[/^niedziel/, 0], [/^poniedzia/, 1], [/^wtorek/, 2], [/^środ/, 3], [/^czwartek/, 4], [/^piąt/, 5], [/^sobot/, 6], [/^weekend/, 6]];
-const RULE_RE = /(pierwsz|drug|trzeci|trzec|czwart|ostatni)[\wąćęłńóśźż]*\s+(poniedziałek|poniedziałk|wtorek|środ|czwartek|piątek|sobot|niedziel|weekend)[\wąćęłńóśźż]*\s+([a-ząćęłńóśźż]+)/i;
+const RULE_RE = /(pierwsz|drug|trzeci|trzec|czwart|ostatni)[\wąćęłńóśźż]*\s+(?:(?:pełn|cał)[\wąćęłńóśźż]*\s+)?(poniedziałek|poniedziałk|wtorek|środ|czwartek|piątek|sobot|niedziel|weekend)[\wąćęłńóśźż]*\s+([a-ząćęłńóśźż]+)/i;
 function parseRule(txt) {
   const m = RULE_RE.exec(txt);
   if (!m) return null;
@@ -118,6 +118,18 @@ for (const [slug, e] of Object.entries(DB)) {
   if (!isFixedDate(e.date || '') || bySlug[slug] || KNOWN_FIXED.has(slug)) continue;
   const txt = [e.origin, ...(e.desc || [])].join(' ');
   if (RULE_RE.test(txt)) fail(`${slug} (date "${e.date}"): w tekście jest reguła "${RULE_RE.exec(txt)[0]}" — ruchome czy stałe? Dodaj regułę albo wpisz do KNOWN_FIXED`);
+}
+
+// 4b) przykładowa data w tekście ("w 2027 r. wypada 12 czerwca") zgodna z regułą i nie z minionego roku
+const THIS_YEAR = new Date().getFullYear();
+for (const [slug, e] of Object.entries(DB)) {
+  const m = /w (\d{4}) r\. wypada (\d{1,2})(?:[-–]\d{1,2})? ([a-ząćęłńóśźż]+)/.exec([e.origin, ...(e.desc || [])].join(' '));
+  if (!m) continue;
+  const year = +m[1], r = bySlug[slug];
+  if (year < THIS_YEAR) fail(`${slug}: data w tekście dotyczy minionego roku ${year} — zaktualizuj`);
+  if (!r) { fail(`${slug}: tekst podaje datę na ${year}, a brak reguły w swieta_floating.js`); continue; }
+  const [d, mm] = ctx.dayFor(r, year);
+  if (d !== +m[2] || mm !== MONTHS.indexOf(m[3]) + 1) fail(`${slug}: tekst "${m[0]}" ≠ reguła (${d} ${MONTHS[mm - 1]})`);
 }
 
 // 5) pozycje TYLKO z lekkiej listy (bez wpisu w HOLIDAYS_DB) z regułą w opisie, bez reguły w swieta_floating.js

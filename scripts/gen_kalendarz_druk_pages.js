@@ -60,7 +60,7 @@ function yearData(y) {
 function faqItems(y, D) {
   const n = D.free.length;
   const satTxt = D.sat.length
-    ? `W ${y} roku na sobotę przypada ${D.sat.length} ${plural(D.sat.length, 'święto', 'święta', 'świąt')} (${D.sat.map(x => `${fmtDate(x.d, x.m)} — ${x.name}`).join('; ')}); za takie święto pracodawca musi wyznaczyć pracownikowi inny dzień wolny (art. 130 § 2 Kodeksu pracy).`
+    ? `W ${y} roku na sobotę ${plural(D.sat.length, 'przypada', 'przypadają', 'przypada')} ${D.sat.length} ${plural(D.sat.length, 'święto', 'święta', 'świąt')} (${D.sat.map(x => `${fmtDate(x.d, x.m)} — ${x.name}`).join('; ')}); za takie święto pracodawca musi wyznaczyć pracownikowi inny dzień wolny (art. 130 § 2 Kodeksu pracy).`
     : `W ${y} roku żadne ze świąt ustawowo wolnych od pracy nie wypada w sobotę, więc nikt nie traci dnia wolnego z tego powodu.`;
   return [
     [`Czy kalendarz ${y} do druku jest darmowy?`, `Tak. Wszystkie trzy wersje kalendarza na ${y} rok (roczny poziomo, roczny pionowo i miesięczny) możesz pobrać bezpłatnie i wydrukować na własny użytek. Pliki PDF mają format A4.`],
@@ -80,7 +80,7 @@ function content(y) {
   const prev = ALL_YEARS.includes(y - 1) ? y - 1 : 0, next = ALL_YEARS.includes(y + 1) ? y + 1 : 0;
   const rows = D.free.map(x => `<tr${x.dow === 0 || x.dow === 6 ? ' class="yr-wk"' : ''}><td>${fmtDate(x.d, x.m)}</td><td>${DOW_LC[x.dow]}</td><td>${esc(x.name)}</td></tr>`).join('');
   const satNote = D.sat.length
-    ? `Na sobotę przypada ${D.sat.length} ${plural(D.sat.length, 'święto', 'święta', 'świąt')} (${D.sat.map(x => `${fmtDate(x.d, x.m)}`).join(', ')}) — za każde pracodawca musi wyznaczyć inny dzień wolny (art. 130 § 2 Kodeksu pracy).`
+    ? `Na sobotę ${plural(D.sat.length, 'przypada', 'przypadają', 'przypada')} ${D.sat.length} ${plural(D.sat.length, 'święto', 'święta', 'świąt')} (${D.sat.map(x => `${fmtDate(x.d, x.m)}`).join(', ')}) — za każde pracodawca musi wyznaczyć inny dzień wolny (art. 130 § 2 Kodeksu pracy).`
     : `Żadne ze świąt nie wypada w sobotę, więc nie ma dni wolnych „do odebrania” za święto w sobotę.`;
   const sunNote = D.sun.length ? `${D.sun.length} ${plural(D.sun.length, 'święto wypada', 'święta wypadają', 'świąt wypada')} w niedzielę` : 'żadne święto nie wypada w niedzielę';
   const yearLinks = ALL_YEARS.map(v => v === y ? `<span class="yr-cur" aria-current="page">${v}</span>` : `<a href="/kalendarz-do-druku/${v}/">${v}</a>`).join('');

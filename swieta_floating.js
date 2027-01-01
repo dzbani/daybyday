@@ -54,6 +54,8 @@ const SWIETA_FLOATING=[
   {slug:"miedzynarodowy-dzien-alopecji",names:["Międzynarodowy Dzień Alopecji"],m:8,wd:6,n:1},
   {slug:"swiatowy-dzien-musztardy",names:["Światowy Dzień Musztardy"],m:8,wd:6,n:1},
   {slug:"miedzynarodowy-dzien-piwa-i-piwowara",names:["Międzynarodowy Dzień Piwa i Piwowara"],m:8,wd:5,n:1},
+  // trzeci PEŁNY weekend sierpnia (International Lighthouse Weekend) = trzecia sobota; niedziela po niej zawsze w sierpniu
+  {slug:"miedzynarodowy-dzien-latarni-morskich",names:["Międzynarodowy Dzień Latarni Morskich"],m:8,wd:6,n:3},
   {slug:"swiatowy-dzien-brody",names:["Światowy Dzień Brody"],m:9,wd:6,n:1},
   {slug:"swiatowy-dzien-pierwszej-pomocy",names:["Światowy Dzień Pierwszej Pomocy"],m:9,wd:6,n:2},
   {slug:"swiatowy-dzien-kierownika",names:["Światowy Dzień Kierownika"],m:9,wd:5,n:3},
