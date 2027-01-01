@@ -329,7 +329,9 @@
 
   // Zaokrąglenia jak w programach kadrowo-płacowych: składki ZUS/zdrowotna/PPK do groszy,
   // podstawa PIT i zaliczka PIT do pełnych złotych (dzięki temu wynik zgadza się z listą płac co do grosza).
-  const r2 = x => Math.round(x * 100) / 100;
+  // Najpierw do 6 miejsc: samo x * 100 gubiło połówki groszy i złotych (np. 7120,50 liczone jako 7120,4999…
+  // dawało zaliczkę PIT niższą o 1 zł) - poprawione 1.01.2027. Podstawy w pełnych złotych też idą przez r2.
+  const r2 = x => Math.round(Math.round(x * 1e6) / 1e4) / 100;
 
   // Minimalne wynagrodzenie 2027: 4950 zł brutto (rozporządzenie Rady Ministrów, Dz.U. 2026 poz. 1213
   // z 15.09.2026 - ostatecznie uchwalone, nie projekt). Minimalna stawka godzinowa 2027: 32,30 zł.
@@ -353,7 +355,7 @@
     if (type === 'dzielo') {
       // 50% kosztów: najwyżej 120 000 zł rocznie (art. 22 ust. 9a). Ulga PIT-0 nie obejmuje umowy o dzieło.
       const koszty = ryczalt ? 0 : o.autorskie ? Math.min(r2(brutto * 0.5), 120000) : r2(brutto * 0.2);
-      const podstawa = Math.max(0, Math.round(brutto - koszty));
+      const podstawa = Math.max(0, Math.round(r2(brutto - koszty)));
       const pit = Math.round(podstawa * 0.12);
       return {
         result: { brutto, netto: r2(brutto - pit), zusTotal: 0, zdrowotna: 0, pit, ppkWorker: 0, ppkEmployer: 0,
@@ -392,7 +394,7 @@
     // z 31.12.2021 (17%, kwota zmniejszająca 43,76 zł) - dotyczy bardzo niskich pensji na etacie (ok. 1250 zł i mniej).
     // Przy zleceniu (bez kwoty zmniejszającej w 2021 r.) ta zaliczka jest zawsze wyższa od składki.
     if (type === 'etat') {
-      const podstawa2021 = Math.max(0, Math.round(brutto + ppkEmployer - zusTotal - (o.commute ? 300 : 250)));
+      const podstawa2021 = Math.max(0, Math.round(r2(brutto + ppkEmployer - zusTotal - (o.commute ? 300 : 250))));
       zdrowotna = Math.min(zdrowotna, Math.max(0, r2(podstawa2021 * 0.17 - 43.76)));
     }
 
@@ -409,7 +411,7 @@
     const kosztUzysk = type === 'zlecenie' ? r2((opodatkowane - zusOdliczany) * 0.2) : Math.min(o.commute ? 300 : 250, Math.max(0, r2(opodatkowane - zusOdliczany)));
 
     // Podstawa PIT tego miesiąca (pełne złote) i narastająco
-    const podstawaPITmc = Math.max(0, Math.round(opodatkowane - zusOdliczany - kosztUzysk));
+    const podstawaPITmc = Math.max(0, Math.round(r2(opodatkowane - zusOdliczany - kosztUzysk)));
     const cumPodstawaPITAfter = cumPodstawaPIT + podstawaPITmc;
     // Miesięczna kwota zmniejszająca podatek (3600/12): etat - z PIT-2; zlecenie - tylko po złożeniu PIT-2.
     const kwotaWolna = type === 'etat' || o.pit2 ? 300 : 0;
@@ -526,7 +528,7 @@
     if (type === 'zlecenie' && !r.ryczalt) notes.push(o.zbieg && !o.student ? 'Zbieg tytułów: przy etacie co najmniej za minimalne wynagrodzenie (lub innym zleceniu ze składkami od co najmniej tej kwoty) ze zlecenia płaci się tylko składkę zdrowotną, a koszty uzyskania to 20% pełnego przychodu. Składka chorobowa i składki społeczne zleceniodawcy nie występują.' : 'Zlecenie: koszty uzyskania 20% przychodu pomniejszonego o składki społeczne; kalkulator zakłada, że zlecenie jest jedynym tytułem do ubezpieczeń. Masz etat co najmniej za minimalne wynagrodzenie? Zaznacz odpowiednią opcję.');
     if (type === 'dzielo') notes.push((r.ryczalt ? '' : 'Dzieło: bez składek ZUS i zdrowotnej, zaliczka PIT 12% od przychodu pomniejszonego o koszty, bez kwoty zmniejszającej. ') + 'Ulga PIT-0 nie obejmuje umów o dzieło. Dzieło zawarte z własnym pracodawcą lub wykonywane w jego ramach jest oskładkowane jak umowa o pracę/zlecenie — kalkulator tego nie obejmuje.');
     const przychodMc = r.brutto + r.ppkEmployer;
-    if (o.pit0 && type !== 'dzielo' && przychodMc * 12 > LIMIT_PIT0) notes.push('Limit ulgi PIT-0 to 85 528 zł przychodu rocznie. Przy tej pensji kończy się w miesiącu: ' + MONTHS_NOM[Math.floor(LIMIT_PIT0 / przychodMc)].toLowerCase() + '. Od nadwyżki liczony jest podatek (patrz tabela „Twoje netto w ciągu roku”). Kalkulator zakłada, że nie masz innych przychodów objętych tą ulgą.');
+    if (o.pit0 && type !== 'dzielo' && przychodMc * 12 > LIMIT_PIT0) notes.push('Limit ulgi PIT-0 to 85 528 zł przychodu rocznie. Przy tej pensji kończy się w miesiącu: ' + MONTHS_NOM[Math.ceil(LIMIT_PIT0 / przychodMc - 1e-9) - 1].toLowerCase() + '. Od nadwyżki liczony jest podatek (patrz tabela „Twoje netto w ciągu roku”). Kalkulator zakłada, że nie masz innych przychodów objętych tą ulgą.');
     if (type !== 'dzielo' && r.kosztPracodawcy > r.brutto + r.ppkEmployer + 0.005) notes.push(costLabel + ' obejmuje składkę wypadkową 1,67% — stawkę dla płatników zgłaszających nie więcej niż 9 ubezpieczonych, obowiązującą do 31.03.2027. Większe firmy mogą mieć inną stawkę.');
     document.getElementById('resultCard').innerHTML = `
       <div class="result-netto">${pln(r.netto)}</div>

@@ -1391,7 +1391,7 @@ function buildTrendChart(name) {
   const labelIdx = years.map((y, i) => (y % 5 === 0 || i === lastIdx) ? i : -1).filter(i => i >= 0);
   const dots = labelIdx.map(i => `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(vals[i]).toFixed(1)}" r="2.5" fill="var(--accent,#2563eb)" stroke="white" stroke-width="1.5"/>`).join('');
   const xLabels = labelIdx.map(i => `<text x="${xPos(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${years[i]}</text>`).join('');
-  const yLabelsSvg = yLabels.map(l => `<text x="${PL-5}" y="${l.y+3}" text-anchor="end" font-size="9" fill="var(--muted)">${l.v >= 1000 ? (l.v/1000).toFixed(l.v%1000===0?0:1)+'k' : l.v}</text>`).join('');
+  const yLabelsSvg = yLabels.map(l => `<text x="${PL-5}" y="${l.y+3}" text-anchor="end" font-size="9" fill="var(--muted)">${l.v.toLocaleString('pl-PL')}</text>`).join('');
   const gridLines = yLabels.map(l => `<line x1="${PL}" y1="${l.y.toFixed(1)}" x2="${W-PR}" y2="${l.y.toFixed(1)}" stroke="var(--border)" stroke-width="0.5"/>`).join('');
 
   const narrative = buildTrendNarrative(name, vals, years);
@@ -1542,19 +1542,21 @@ function doSearch(val) {
   notFound.style.display = 'none';
 
   let r = found[0];
-  const mainDateStr = `${r.d} ${MONTH_NAMES_GEN[r.m]}`;
   // najpierw pisownia z polskimi znakami: „Łucjan” i „Lucjan” mają ten sam klucz bez ogonków
   const matchedName = found.flatMap(e => e.names).find(n => n.toLowerCase() === keyRaw)
     || r.names.find(n => normalize(n) === keyAscii) || r.names.find(n =>
     n.toLowerCase().startsWith(keyRaw) ||
     normalize(n).startsWith(keyAscii)
   ) || r.names[0];
-  // tylko daty dopasowanego imienia (wpisane „an” nie może mieszać dat różnych imion)
+  // tylko daty dopasowanego imienia (wpisane „an” nie może mieszać dat różnych imion). Pisownie różniące się
+  // tylko „ł”/„l” (Jarmila/Jarmiła, Lucjan/Łucjan) to jedno imię - jak na stronie /imieniny/<slug>/
   // pod kluczem bez ogonków ten sam dzień może trafić dwa razy
-  found = (nameLookup[matchedName.toLowerCase()] || found)
-    .filter((e, i, a) => e.names.includes(matchedName) && a.findIndex(x => x.m === e.m && x.d === e.d) === i)
+  const same = n => normalize(n) === normalize(matchedName);
+  found = (nameLookup[normalize(matchedName)] || found)
+    .filter((e, i, a) => e.names.some(same) && a.findIndex(x => x.m === e.m && x.d === e.d) === i)
     .sort((a, b) => a.m - b.m || a.d - b.d);
   r = found[0];
+  const mainDateStr = `${r.d} ${MONTH_NAMES_GEN[r.m]}`;
   lastMatchedName = matchedName;
 
   const d = getDetails(matchedName);
@@ -1571,15 +1573,16 @@ function doSearch(val) {
   `;
 
   // Others same day
-  const others = r.names.filter(n => n !== matchedName);
+  const others = r.names.filter(n => !same(n));
 
   // Days until next nameday
   const allDates = found.map(e => ({m: e.m, d: e.d}));
   let minDays = Infinity, nearestDate = null, nearestCand = null;
   const now = new Date(); now.setHours(0,0,0,0);
   allDates.forEach(({m: em, d: ed}) => {
-    let cand = new Date(now.getFullYear(), em-1, ed);
-    if (cand < now) cand = new Date(now.getFullYear()+1, em-1, ed);
+    // 29 lutego poza rokiem przestępnym nie istnieje (new Date robi z niego 1 marca) - liczy się następny taki dzień
+    let y = now.getFullYear(), cand = new Date(y, em-1, ed);
+    while (cand < now || cand.getMonth() !== em-1) cand = new Date(++y, em-1, ed);
     const diff = Math.round((cand - now) / 86400000);
     if (diff < minDays) { minDays = diff; nearestDate = {m: em, d: ed}; nearestCand = cand; }
   });
@@ -1616,7 +1619,9 @@ function doSearch(val) {
   const allDatesSorted = [...found].sort((a,b) => a.m!==b.m ? a.m-b.m : a.d-b.d);
   const ty = new Date().getFullYear();
   const datesList = allDatesSorted.map(e => {
-    return `<a href="/?d=${e.d}&m=${e.m}&y=${ty}" style="color:inherit;text-decoration:underline;text-underline-offset:3px">${e.d} ${MONTH_NAMES_GEN[e.m]}</a>`;
+    let y = ty;
+    while (new Date(y, e.m-1, e.d).getMonth() !== e.m-1) y++; // 29 lutego → najbliższy rok przestępny
+    return `<a href="/?d=${e.d}&m=${e.m}&y=${y}" style="color:inherit;text-decoration:underline;text-underline-offset:3px">${e.d} ${MONTH_NAMES_GEN[e.m]}</a>`;
   }).join(', ');
 
   body.innerHTML = `

@@ -634,13 +634,12 @@
     }
     // Domyślnie pokazana zakładka roku ma podążać za rzeczywistym rokiem —
     // ten sam wzorzec "zamrożenia roku" co naprawiony wcześniej w kalendarz.html.
-    const y = today.getFullYear();
-    // >= ostatni rok w tabeli, żeby po nim pokazywać najnowszy dostępny rok, nie zamrozić się.
+    // Pokazujemy rok najbliższej niedzieli handlowej (po ostatniej w grudniu to już następny rok, inaczej
+    // znaczek „następna” był schowany w zamkniętej zakładce). Po ostatnim roku z tabeli - ten ostatni.
     const LAST_YEAR = 2029;
-    if (y >= 2027) {
-      const show = Math.min(y, LAST_YEAR);
-      showYear(String(show), document.querySelector('.year-tab[onclick*="' + show + '"]'));
-    }
+    const nextYear = nextRow ? +nextRow.closest('[id^="year-"]').id.slice(5) : today.getFullYear();
+    const show = Math.min(Math.max(nextYear, 2026), LAST_YEAR);
+    showYear(String(show), document.querySelector('.year-tab[onclick*="' + show + '"]'));
   })();
 </script>
 

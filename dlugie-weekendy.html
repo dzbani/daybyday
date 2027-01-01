@@ -577,6 +577,9 @@
         nextMarked = true;
       }
     });
+    // pod koniec roku najbliższy weekend bywa już w następnym roku - wtedy otwieramy jego zakładkę
+    const next = document.querySelector('.weekend-row.next');
+    if (next) showDwYear(+next.closest('.weekends-list').id.slice(-4));
   })();
 </script>
 

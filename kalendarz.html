@@ -337,9 +337,10 @@
     // 6 stycznia jest wolny od 2011 r., Wigilia od 2025 r.
     const notYet = (m1===1 && d===6 && year<2011) || (m1===12 && d===24 && year<2025);
     if (FIXED_HOLIDAYS.has(`${m1}-${d}`) && !notYet) return true;
-    const easterMs = easterDateKal(year).getTime(), dayMs = 86400000;
+    const easter = easterDateKal(year);
     return [0,1,49,60].some(off => {
-      const dt = new Date(easterMs + off*dayMs);
+      // dni dodawane kalendarzowo: w milisekundach zmiana czasu (np. w Australii) cofała datę o dzień
+      const dt = new Date(year, easter.getMonth(), easter.getDate() + off);
       return dt.getFullYear()===year && dt.getMonth()+1===m1 && dt.getDate()===d;
     });
   }

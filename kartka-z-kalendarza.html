@@ -282,7 +282,7 @@ function getMoonPhase(date) {
   const CARD = [['Nów', '🌑'], ['Pierwsza kwadra', '🌓'], ['Pełnia', '🌕'], ['Ostatnia kwadra', '🌗']];
   const TRANS = [['Wzrastający sierp', '🌒'], ['Wzrastający garb', '🌔'], ['Zanikający garb', '🌖'], ['Zanikający sierp', '🌘']];
   const pick = (qa !== qb) ? CARD[qb] : TRANS[Math.floor(elong / 90)];
-  return { phase: pick[0], symbol: pick[1], age: Math.round(age) };
+  return { phase: pick[0], symbol: pick[1], age: Math.floor(age) + 1 }; // „N. dzień cyklu” liczy się od 1, nie od 0
 }
 
 // Rownanie czasu Meeus niskiej precyzji (ten sam wzor co index.html/kalendarz.html,
@@ -416,7 +416,7 @@ function renderDay(dateStr) {
     ? `<div class="sun-row">
         <div class="sun-item"><div class="sun-time">☀️ ${fmtTime(sun.rise)}</div><div class="sun-lbl">Wschód słońca</div></div>
         <div class="sun-item"><div class="sun-time">🌅 ${fmtTime(sun.set)}</div><div class="sun-lbl">Zachód słońca</div></div>
-        <div class="sun-item"><div class="sun-time">⏱ ${Math.floor(sun.set-sun.rise)}h ${Math.round(((sun.set-sun.rise)%1)*60)}m</div><div class="sun-lbl">Długość dnia</div></div>
+        <div class="sun-item"><div class="sun-time">⏱ ${Math.floor(Math.round((sun.set-sun.rise)*60)/60)}h ${Math.round((sun.set-sun.rise)*60)%60}m</div><div class="sun-lbl">Długość dnia</div></div>
       </div>` : 'Brak danych';
 
   // Księżyc

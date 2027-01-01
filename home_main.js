@@ -113,8 +113,9 @@ function seasonDateFor(y,k){
 // Pełna lista dni ustawowo wolnych od pracy dla danego roku jako pary [dzień,miesiąc] (stałe +
 // ruchome liczone od Wielkanocy). Wigilia (24 XII) wolna od 2025 r. (Dz.U. 2024 poz. 1965).
 function polishHolidayDates(y){
-  const em=easterDateFor(y).getTime(), ms=86400000;
-  const md=off=>{const dt=new Date(em+off*ms);return [dt.getDate(),dt.getMonth()+1];};
+  const e=easterDateFor(y);
+  // dni dodawane kalendarzowo: w milisekundach zmiana czasu potrafiła cofnąć datę o dzień
+  const md=off=>{const dt=new Date(y,e.getMonth(),e.getDate()+off);return [dt.getDate(),dt.getMonth()+1];};
   return [
     [1,1],[6,1], md(0), md(1), [1,5],[3,5], md(49), md(60),
     [15,8],[1,11],[11,11],[24,12],[25,12],[26,12]
@@ -738,6 +739,10 @@ function getMoonRiseSet(year,month,day,lat,lon){
   const lh=Math.floor(todayMin/60),lm=todayMin%60;
   const diffLong=longestMin-todayMin;
   const diffShort=todayMin-shortestMin;
+  // „Najdłuższy/najkrótszy dzień roku” tylko w dniu przesilenia (w strefie lokalizacji). Sąsiednie dni mają po
+  // zaokrągleniu tyle samo minut, więc porównanie samych minut dawało to zdanie przez 4-5 dni z rzędu.
+  const isSolstice=k=>{const t=seasonInstantFor(y,k).getTime(),l=new Date(t+tzOffsetH(t)*3600000);return l.getUTCDate()===d&&l.getUTCMonth()+1===m;};
+  const juneLong=solMin[0]>=solMin[1];
   let dlText;
   if(!todayMin){
     // Słońce w ogóle nie wschodzi lub nie zachodzi (noc/dzień polarny) — calcSunCore zwraca null
@@ -747,10 +752,14 @@ function getMoonRiseSet(year,month,day,lat,lon){
     dlText=`<span>Dzień trwa <strong>${lh} godz. ${lm} min</strong>. (Czasy podano dla lokalizacji ${LOC_NAME})</span>`;
   } else {
     dlText=`<span>Dzień trwa <strong>${lh} godz. ${lm} min</strong>`;
-    if(diffShort<=0){
+    if(isSolstice(juneLong?3:1)){
       dlText+=`, jest najkrótszym dniem roku i jest krótszy od najdłuższego o ${fmtDiff(diffLong)}`;
-    } else if(diffLong<=0){
+    } else if(isSolstice(juneLong?1:3)){
       dlText+=`, jest najdłuższym dniem roku i jest dłuższy od najkrótszego o ${fmtDiff(diffShort)}`;
+    } else if(diffShort<=0){
+      dlText+=`, jest prawie tak krótki jak najkrótszy dzień roku i jest krótszy od najdłuższego o ${fmtDiff(diffLong)}`;
+    } else if(diffLong<=0){
+      dlText+=`, jest prawie tak długi jak najdłuższy dzień roku i jest dłuższy od najkrótszego o ${fmtDiff(diffShort)}`;
     } else {
       dlText+=`, jest krótszy od najdłuższego o ${fmtDiff(diffLong)} i jest dłuższy od najkrótszego o ${fmtDiff(diffShort)}`;
     }
@@ -881,8 +890,9 @@ function getMoonRiseSet(year,month,day,lat,lon){
   // (dodawanie dni wprost do numeru dnia miesiąca bez przeniesienia na kolejny miesiąc,
   // np. "54 kwietnia") i zamrożenie na dacie Wielkanocy 2026 dla wszystkich kolejnych lat.
   // Wzór dzielony z polishHolidayDates()/easterDateFor() (patrz komentarz przy ich definicji).
-  const easterMs=easterDateFor(y).getTime(),dayMs=86400000;
-  const mdFromEaster=(offsetDays)=>{const dt=new Date(easterMs+offsetDays*dayMs);return [dt.getDate(),dt.getMonth()+1];};
+  const easter=easterDateFor(y);
+  // dni dodawane kalendarzowo: w milisekundach Tłusty Czwartek wypadał dzień za wcześnie, gdy Wielkanoc była po zmianie czasu
+  const mdFromEaster=(offsetDays)=>{const dt=new Date(y,easter.getMonth(),easter.getDate()+offsetDays);return [dt.getDate(),dt.getMonth()+1];};
   const MOVABLE=[
     [...mdFromEaster(0),'Wielkanoc'],
     [...mdFromEaster(1),'Poniedziałek Wielkanocny'],

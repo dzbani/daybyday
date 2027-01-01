@@ -167,7 +167,7 @@ function sfEaster(y){
 function floatingDayFor(r,year){
   if(r.years&&r.years[year])return r.years[year].slice();
   if(r.doy){const dt=new Date(year,0,r.doy);return [dt.getDate(),dt.getMonth()+1];}
-  if(r.easter!==undefined){const dt=new Date(sfEaster(year).getTime()+r.easter*86400000);return [dt.getDate(),dt.getMonth()+1];}
+  if(r.easter!==undefined){const e=sfEaster(year),dt=new Date(year,e.getMonth(),e.getDate()+r.easter);return [dt.getDate(),dt.getMonth()+1];}
   if(r.from){const first=new Date(year,r.m-1,r.from);return [r.from+(r.wd-first.getDay()+7)%7,r.m];}
   if(r.n>0){const first=new Date(year,r.m-1,1);return [1+(r.wd-first.getDay()+7)%7+(r.n-1)*7,r.m];}
   const last=new Date(year,r.m,0);return [last.getDate()-(last.getDay()-r.wd+7)%7,r.m];

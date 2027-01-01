@@ -490,7 +490,7 @@
     const toJD=(y,m,d,hh)=>{if(m<=2){y--;m+=12;}const A=Math.floor(y/100);const B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+hh/24+B-1524.5;};
     return toJD(y,mo,d,hh);
   }
-  // Wiek fazowy (elongacja/360*okres synodyczny) - do nazw faz i oswietlenia (progi ustalone na tej skali).
+  // Wiek fazowy (elongacja/360*okres synodyczny) - do oswietlenia i szukania nastepnej fazy.
   function getMoonAgePerpetual(now) { return elongAtJD(jdOf(now))/360*SYNODIC; }
   // Wiek RZECZYWISTY = czas od ostatniego nowiu (Newton po elongacji=0). Ksiezyc porusza sie
   // nierowno (11-15 st./dobe), wiec wiek z samej elongacji myli sie do ~0,6 doby.
@@ -629,24 +629,18 @@
     return getMoonAgePerpetual(now);
   }
 
-  // Okna kardynalne (Nów/Kwadry/Pełnia) wąskie (±0,5 dnia wokół dokładnego
-  // momentu astronomicznego) — te same progi co index.html/getMoonPhase,
-  // potwierdzone 2026-08-29 porównaniem z timeanddate.com, moongiant.com,
-  // kalendarz-365.pl i TheSkyLive (wszystkie etykietują Pełnię tylko na
-  // pojedynczy dzień najbliższy dokładnemu momentowi). Poprzednia wersja
-  // miała szersze (~3,5-dniowe), choć w miarę symetryczne okno dla Pełni.
-  // Nazwy ujednolicone z index.html/kartka-z-kalendarza.html (2026-08-29) —
-  // wcześniej ta strona używała innych słów dla tych samych faz.
-  function getPhase(age) {
-    if(age<0.5)  return {icon:'🌑',name:'Nów'};
-    if(age<6.88) return {icon:'🌒',name:'Wzrastający sierp'};
-    if(age<7.88) return {icon:'🌓',name:'Pierwsza kwadra'};
-    if(age<14.27)return {icon:'🌔',name:'Wzrastający garb'};
-    if(age<15.27)return {icon:'🌕',name:'Pełnia'};
-    if(age<21.65)return {icon:'🌖',name:'Zanikający garb'};
-    if(age<22.65)return {icon:'🌗',name:'Ostatnia kwadra'};
-    if(age<29.03)return {icon:'🌘',name:'Zanikający sierp'};
-    return {icon:'🌑',name:'Nów'};
+  // Nazwa fazy - ta sama reguła co na stronie głównej, kartce i w kalendarzach: Nów/kwadra/Pełnia przez całą
+  // dobę czasu polskiego, w której przypada dokładny moment (elongacja przekracza 0/90/180/270°), w pozostałe dni
+  // faza przejściowa wg ćwiartki elongacji o 12:00 UTC. Wcześniejsze okna wiekowe wokół bieżącej chwili sprawiały,
+  // że nazwa zależała od godziny i bywała inna niż na stronie głównej (zmiana 1.01.2027). Wiek i oświetlenie - dla „teraz”.
+  const PHASE_TRANS_NAMES = [{icon:'🌒',name:'Wzrastający sierp'},{icon:'🌔',name:'Wzrastający garb'},{icon:'🌖',name:'Zanikający garb'},{icon:'🌘',name:'Zanikający sierp'}];
+  function getPhase(now) {
+    const y=now.getFullYear(), m=now.getMonth(), d=now.getDate();
+    const jd=ms=>ms/86400000+2440587.5;
+    // o północy obowiązuje jeszcze czas z poprzedniego dnia (zmiana czasu jest w nocy, po północy)
+    const midnight=day=>{ const p=new Date(Date.UTC(y,m,day-1)); const off=isPolandDST(p.getUTCFullYear(),p.getUTCMonth()+1,p.getUTCDate())?2:1; return jd(Date.UTC(y,m,day,-off)); };
+    const qa=Math.floor(elongAtJD(midnight(d))/90), qb=Math.floor(elongAtJD(midnight(d+1))/90);
+    return qa!==qb ? PHASE_BOUNDARY_NAMES[qb] : PHASE_TRANS_NAMES[Math.floor(elongAtJD(jd(Date.UTC(y,m,d,12)))/90)];
   }
 
   function getNext(now) {
@@ -670,9 +664,10 @@
     const now=new Date();
     const age=getMoonAge(now);
     let ilum=Math.round((1-Math.cos(age/29.53059*2*Math.PI))/2*100);
-    const phase=getPhase(age);
-    // 100% tylko w fazie „Pełnia”, 0% tylko w fazie „Nów”; poza nimi zaokrąglenie nie wychodzi poza 1–99%
-    ilum=phase.name==='Pełnia'?100:phase.name==='Nów'?0:Math.min(99,Math.max(1,ilum));
+    const phase=getPhase(now);
+    // 100% tylko w dniu pełni, 0% tylko w dniu nowiu; w pozostałe dni zaokrąglenie nie wychodzi poza 1–99%
+    if(phase.name!=='Pełnia') ilum=Math.min(99,ilum);
+    if(phase.name!=='Nów') ilum=Math.max(1,ilum);
     const rs=moonRiseTransitSet(now,lat,lon);
     const next=getNext(now);
     document.getElementById('moonIcon').textContent=phase.icon;
