@@ -381,6 +381,13 @@ function renderDay(dateStr) {
   // rok numeru tygodnia ISO (rok czwartku) — 1.01.2027 to 53. tydzień 2026 r.
   const woyYear = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 3 - (date.getDay() + 6) % 7).getFullYear();
   const daysLeft = (new Date(y, 11, 31) - date) / 86400000;
+  // przez kilka dni na przełomie roku: od kiedy liczy się tydzień 1 (poniedziałek tygodnia z 4 stycznia)
+  let woyNote = '';
+  if (woyYear !== y) {
+    const w1 = new Date(Math.max(y, woyYear), 0, 4);
+    w1.setDate(4 - (w1.getDay() + 6) % 7);
+    woyNote = '<br>' + `${woyYear < y ? 'tydzień 1 ' : ''}od ${w1.getDate()} ${MONTHS_GEN[w1.getMonth()]}`.replace(/ /g, '\u00a0');
+  }
   const key = m + '-' + d;
 
   // Hero
@@ -392,7 +399,7 @@ function renderDay(dateStr) {
     </div>
     <div class="hero-meta">
       <div class="meta-item">Dzień roku<br><span class="meta-val">${doy}</span></div>
-      <div class="meta-item">Tydzień${woyYear !== y ? ` (${woyYear} r.)` : ''}<br><span class="meta-val">${woy}</span></div>
+      <div class="meta-item">Tydzień${woyYear !== y ? ` (${woyYear} r.)` : ''}<br><span class="meta-val">${woy}</span>${woyNote}</div>
       <div class="meta-item">Dni do końca roku<br><span class="meta-val">${Math.round(daysLeft)}</span></div>
     </div>
   `;

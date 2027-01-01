@@ -184,6 +184,8 @@ function getDayOfYear(d){const s=Date.UTC(d.getFullYear(),0,1);const c=Date.UTC(
 function getISOWeek(d){const dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dw=dt.getUTCDay()||7;dt.setUTCDate(dt.getUTCDate()+4-dw);const y=new Date(Date.UTC(dt.getUTCFullYear(),0,1));return Math.ceil((((dt-y)/86400000)+1)/7);}
 // rok numeru tygodnia ISO (rok czwartku) — na przełomie roku inny niż kalendarzowy: 1.01.2027 to 53. tydzień 2026 r.
 function getISOWeekYear(d){const dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));dt.setUTCDate(dt.getUTCDate()+4-(dt.getUTCDay()||7));return dt.getUTCFullYear();}
+// poniedziałek 1. tygodnia ISO danego roku (tydzień, w którym wypada 4 stycznia)
+function isoWeek1Monday(y){const d=new Date(y,0,4);d.setDate(4-(d.getDay()+6)%7);return d;}
 // odmiana po liczbie: 1 dzień roboczy · 2–4, 22–24… dni robocze · 0, 5–21, 25–31… dni roboczych
 function odmiana(n,one,few,many){const a=n%100,b=n%10;return n===1?one:(b>=2&&b<=4&&!(a>=12&&a<=14))?few:many;}
 
@@ -602,7 +604,14 @@ function getMoonRiseSet(year,month,day,lat,lon){
   const remaining=daysInYear-doy;
   document.getElementById('dayOfYear').innerHTML=`<span><strong>${doy}.</strong> dzień roku, do końca ${odmiana(remaining,'pozostał','pozostały','pozostało')} <strong>${remaining}</strong> ${remaining===1?'dzień':'dni'}</span>`;
   const weekYear=getISOWeekYear(T);
-  document.getElementById('weekNum').innerHTML=`<span><strong>${week}.</strong> tydzień ${weekYear===y?'':weekYear+' '}roku</span>`;
+  // przez kilka dni na przełomie roku rok tygodnia różni się od kalendarzowego — dopisek mówi, od kiedy liczy się tydzień 1
+  let weekNote='';
+  if(weekYear!==y){
+    const w1=isoWeek1Monday(Math.max(y,weekYear));
+    // twarde spacje: dopisek przechodzi do nowego wiersza w całości
+    weekNote=' '+`(${weekYear<y?'tydzień 1 ':''}od ${w1.getDate()} ${MONTH_GEN[w1.getMonth()+1]})`.replace(/ /g,'\u00a0');
+  }
+  document.getElementById('weekNum').innerHTML=`<span><strong>${week}.</strong> tydzień ${weekYear===y?'':weekYear+' '}roku${weekNote}</span>`;
 
   // Imieniny
   const POPULAR=new Set(['Adam','Adrian','Adrianna','Agata','Agnieszka','Alan','Albert','Aldona','Aleksander','Aleksandra','Alfred','Alicja','Alina','Amelia','Anastazja','Andrzej','Aneta','Angelika','Aniela','Anita','Anna','Antoni','Antonina','Arkadiusz','Arleta','Artur','Aurelia','Barbara','Bartłomiej','Bartosz','Beata','Bernadeta','Bernard','Blanka','Błażej','Bogdan','Bogumiła','Bogusław','Bogusława','Bohdan','Bolesław','Borys','Bożena','Bronisław','Bronisława','Bruno','Brygida','Cecylia','Celina','Cezary','Czesław','Czesława','Dagmara','Damian','Daniel','Daniela','Danuta','Daria','Dariusz','Dawid','Diana','Dominik','Dominika','Dorota','Edmund','Edward','Edyta','Eliza','Elwira','Elżbieta','Emil','Emilia','Ernest','Eryk','Eugenia','Eugeniusz','Ewa','Ewelina','Fabian','Filip','Franciszek','Gabriel','Gabriela','Genowefa','Gertruda','Gracjan','Grażyna','Grzegorz','Halina','Hanna','Helena','Henryk','Henryka','Honorata','Hubert','Iga','Ignacy','Igor','Ilona','Irena','Ireneusz','Iwona','Izabela','Jacek','Jadwiga','Jagoda','Jakub','Jan','Janina','Janusz','Jarosław','Jerzy','Jędrzej','Joachim','Joanna','Jolanta','Józef','Józefa','Julia','Julian','Julita','Justyna','Kacper','Kajetan','Kalina','Kamil','Kamila','Karina','Karol','Karolina','Katarzyna','Kinga','Klara','Klaudia','Konrad','Kornel','Kornelia','Krystian','Krystyna','Krzysztof','Ksawery','Larysa','Laura','Lech','Lena','Leokadia','Leon','Leonard','Leszek','Lidia','Liliana','Lilianna','Liwia','Lucjan','Lucyna','Luiza','Łucja','Łukasz','Maciej','Magda','Magdalena','Maja','Maksym','Maksymilian','Malwina','Małgorzata','Marcelina','Marcin','Marek','Maria','Marian','Marianna','Marika','Mariola','Mariusz','Marlena','Marta','Martyna','Maryna','Marzanna','Marzena','Mateusz','Matylda','Michalina','Michał','Mieczysław','Mieczysława','Mikołaj','Milena','Miłosz','Mirosław','Mirosława','Monika','Natalia','Natan','Nela','Nikodem','Nikola','Nina','Norbert','Olaf','Olga','Oliwia','Oskar','Patrycja','Patryk','Paula','Paulina','Paweł','Piotr','Pola','Przemysław','Radosław','Rafał','Regina','Remigiusz','Renata','Robert','Roksana','Roman','Romuald','Rozalia','Róża','Ryszard','Sabina','Sandra','Sara','Sebastian','Seweryn','Sławomir','Stanisław','Stanisława','Stefan','Stefania','Sylwester','Sylwia','Szczepan','Szymon','Tadeusz','Tamara','Teodor','Teresa','Tobiasz','Tomasz','Tymon','Tymoteusz','Urszula','Wacław','Waldemar','Wanda','Weronika','Wiesław','Wiesława','Wiktor','Wiktoria','Wioleta','Witold','Władysław','Władysława','Wojciech','Zbigniew','Zdzisław','Zdzisława','Zenon','Zofia','Zuzanna','Zygmunt','Żaneta']);
